@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Sun, FileText, Users, Library, ScanLine, GraduationCap, BarChart3, ClipboardCheck, Printer, FlaskConical,
-  CalendarDays, ListChecks, Contact, ClipboardList, AlarmClock, HelpCircle, FileCheck2, BookOpen, Route, FolderOpen, PencilRuler, LayoutGrid, Wrench, Share2, Settings, Gauge,
+  CalendarDays, ListChecks, Contact, ClipboardList, AlarmClock, HelpCircle, FileCheck2, Pencil, BookOpen, Route, FolderOpen, PencilRuler, LayoutGrid, Wrench, Share2, Settings, Gauge,
 } from "lucide-react";
 import type { ModuleKey } from "@/lib/settings";
 
@@ -49,6 +49,7 @@ const groups: { label: string; items: Item[] }[] = [
       { href: "/scan", label: "Scan sheets", icon: ScanLine, module: "gradebook" },
       { href: "/midterm", label: "Midterm scoring", icon: ClipboardCheck, module: "gradebook" },
       { href: "/students", label: "Students", icon: GraduationCap, module: "gradebook" },
+      { href: "/grade-changes", label: "Grade changes", icon: Pencil, module: "gradebook" },
       { href: "/classes", label: "Classes", icon: BarChart3, module: "gradebook" },
       { href: "/reports", label: "Reports & PDFs", icon: Printer, module: "gradebook" },
     ],

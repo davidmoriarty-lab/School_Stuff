@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CalendarDays, ListChecks, BookOpen, Route, FolderOpen, PencilRuler, LayoutGrid, Pin, Clock } from "lucide-react";
+import { Pencil, CalendarDays, ListChecks, BookOpen, Route, FolderOpen, PencilRuler, LayoutGrid, Pin, Clock } from "lucide-react";
 import { getSettings, listItems } from "@/lib/store";
+import { pendingCount } from "@/lib/gradechanges";
 import { addDays, fmtLong, fmtShort, todayStr } from "@/lib/dates";
 import { PageHeader, Card, CardHeader, Badge, buttonClass } from "@/components/ui";
 
@@ -15,6 +16,7 @@ export default function Today() {
   const s = getSettings();
   const today = todayStr();
   const week = addDays(today, 7);
+  const gradeChanges = s.modules.gradebook ? pendingCount() : 0;
   const color = (t: string) => s.eventTypes.find((e) => e.id === t)?.color ?? "#2563eb";
 
   const events = listItems("event").filter((e) => {
@@ -47,6 +49,11 @@ export default function Today() {
           {s.modules.calendar && <Link href="/calendar" className={buttonClass("primary")}><CalendarDays className="size-4" /> Calendar</Link>}
         </>}
       />
+      {gradeChanges > 0 && (
+        <Link href="/grade-changes" className="mb-5 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100">
+          <Pencil className="size-4" /> <span><b>{gradeChanges}</b> grade change{gradeChanges === 1 ? " is" : "s are"} waiting to be entered in the LMS.</span> <span className="ml-auto font-medium">Review and print →</span>
+        </Link>
+      )}
       <div className="grid gap-5 lg:grid-cols-2">
         {s.dashboard.today && (
           <Card>

@@ -105,6 +105,18 @@ contact, a note "for a substitute", private notes, a dated log, and any extra fi
 * **Gradebook**: "Gradebook" turns Version A into a test in the Gradebook, so you can print scoring sheets and scan results.
   Questions worth more than 3 points are split into parts, which is how the scoring sheets work.
 
+## Grade changes
+
+A holding list for grade corrections you will make later in your main LMS (Gradebook → Grade changes).
+
+* **Find a grade** searches the scores the Gradebook already knows: scanned tests (raw and curved percent) and midterms (written
+  part plus the typed-in multiple choice score). Choose "Change grade", type the new grade and a reason, and it joins the list with the
+  current grade filled in for you. Grades that are not in this app can be added by hand.
+* **Print** one sheet of everything to enter in the LMS, grouped by assignment, class or student, with tick boxes. A spreadsheet
+  (CSV) download is there too. After you enter them, "mark them done" moves them to a history list (and you can move one back).
+* Nothing here changes the Gradebook's own scores; it is only a to-do list. It stores student names in its own table
+  (`grade_change`), so it is never part of a share package. The Today page reminds you when changes are waiting.
+
 ## Periodic table
 
 The worksheet "Periodic table" block uses the College Board AP Chemistry table (`app/public/ap-periodic-table.svg`, cropped from

@@ -760,7 +760,102 @@
       ] }
     ]
   };
-  const TOPICS = [T1,T2,T3,T4,T5,T6];
+
+  /* =====================================================  TOPIC 7: ionization energy  ===================================================== */
+  function ieLine() {
+    const x0 = 76, y0 = 28, w = 600, h = 210, b = SV.make(700, y0 + h + 50, { title: 'First ionization energy, elements 1 to 20', desc: 'Line graph with peaks at the noble gases and low points at the alkali metals' });
+    const px = (z) => x0 + 18 + (z - 1) * (w - 36) / 19, py = (v) => y0 + h - h * v / 2600, els = E.list.filter((e) => e.z <= 20);
+    b.line(x0, y0, x0, y0 + h, { sw: 1.5 }); b.line(x0, y0 + h, x0 + w, y0 + h, { sw: 1.5 });
+    [0, 500, 1000, 1500, 2000, 2500].forEach((t) => { b.text(x0 - 9, py(t) + 4, nf(t), { anchor: 'end', size: 12, fill: C.muted }); if (t) b.line(x0 - 4, py(t), x0, py(t), { sw: 1 }); });
+    b.text(14, y0 + h / 2, 'First ionization energy (kJ/mol)', { size: 13, fill: C.muted, rot: -90 });
+    els.forEach((e) => b.text(px(e.z), y0 + h + 17, e.sym, { size: 12, weight: 600 }));
+    b.text(x0 + w / 2, y0 + h + 42, 'Element, in order of atomic number', { size: 13, fill: C.muted });
+    b.group(() => {
+      b.poly(els.map((e) => [px(e.z), py(e.ie1)]), { stroke: C.g, sw: 2 });
+      els.forEach((e) => b.circle(px(e.z), py(e.ie1), 4, { fill: e.group === 18 ? C.accent : e.group === 1 && e.z > 1 ? C.n : C.g, stroke: 'none' }));
+    }, { ok: 'shape' });
+    ['He', 'Ne', 'Ar'].forEach((s) => { const e = E.bySym[s]; b.text(px(e.z), py(e.ie1) - 10, s, { size: 12, weight: 700, fill: C.accent }); });
+    ['B', 'O'].forEach((s) => { const e = E.bySym[s]; b.text(px(e.z), py(e.ie1) + 24, 'dip', { size: 12, weight: 700, fill: C.bad }); });
+    return b.html();
+  }
+  const grpFromV = (v) => (v <= 2 ? v : v + 10);
+
+  const T7 = {
+    id: 'u3-ie', title: 'Ionization energy', summary: 'The trend, the two small dips, successive ionization energies and identifying an element.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'rule', title: 'Definition', html: '<b>First ionization energy (IE₁)</b> is the energy needed to remove the <b>most loosely held electron</b> from one mole of gaseous atoms: X(g) + energy → X⁺(g) + e⁻. It is measured in kJ/mol. A <b>high</b> value means the electron is held tightly.' },
+        { t: 'key', title: 'Key ideas: ionization energy trends', items: [
+          '<b>Down a group, IE decreases.</b> More energy levels mean the valence electron is farther from the nucleus and more shielded, so the attraction (Coulomb\'s law) is weaker and the electron is easier to remove.',
+          '<b>Across a period, IE generally increases.</b> More protons in the same shell raise the effective nuclear charge, so the valence electrons are held more tightly.',
+          'Highest IE: the <b>noble gases</b> (He is the highest of all). Lowest IE: the <b>alkali metals</b> (Cs, Fr).',
+          'Atoms with a low IE lose electrons easily and form <b>cations</b> (metals). Atoms with a high IE hold electrons and tend to gain them (nonmetals).'
+        ] },
+        { t: 'diagram', id: 'u3-ie-graph', caption: 'First ionization energy of the first 20 elements. Peaks (teal) are noble gases; the lowest points (pink) are alkali metals. The red "dip" labels mark the two small exceptions in each period.', svg: ieLine },
+        { t: 'h', html: 'The two small dips in each period' },
+        { t: 'table', head: ['Dip', 'What happens', 'Why'], rows: [
+          ['Be → B (group 2 → 13)', 'IE₁ drops (900 → 801)', 'B\'s outer electron is in a <b>2p</b> subshell, which is slightly higher in energy and farther out and shielded by the 2s electrons. Be\'s electron is in 2s, held more tightly.'],
+          ['N → O (group 15 → 16)', 'IE₁ drops (1402 → 1314)', 'O\'s 2p⁴ has one pair of electrons sharing a box. <b>Electron-electron repulsion</b> in that box makes that electron easier to remove than N\'s unpaired 2p electron.']
+        ], note: 'The same two dips happen in period 3: Mg → Al and P → S.' },
+        { t: 'tip', items: ['When ranking, first rank by the general trend. Only use the dips when the two elements are neighbors Be/B or N/O (or Mg/Al, P/S) in the same period.'] },
+        { t: 'warn', items: ['IE is the energy to remove an electron, so a big number means <b>harder</b> to remove.', 'Do not say a larger atom has more attraction. Larger atoms have <b>lower</b> IE.'] }
+      ] },
+      { title: 'Successive ionization energies', blocks: [
+        { t: 'p', html: 'You can keep removing electrons one at a time. IE₂ is the energy to remove the second electron, IE₃ the third, and so on. Each one is larger than the last because the ion is more positive (the same protons hold fewer electrons). But there is a <b>huge jump</b> when you start removing electrons from a <b>core</b> shell, because those electrons are closer to the nucleus and not shielded.' },
+        { t: 'key', title: 'Key ideas: reading successive IE data', items: [
+          'Look for the <b>big jump</b> (usually 3 to 10 times bigger). The number of values <b>before the jump</b> is the number of <b>valence electrons</b>.',
+          'Valence electrons tell you the group: 1 → group 1, 2 → group 2, 3 to 8 → group 13 to 18 (add 10).',
+          'If the problem also gives the <b>period</b> (for example period 3), use group and period to name the element.',
+          'Always justify: the valence electrons are removed from the outer shell, but the next electron comes from a shell closer to the nucleus with less shielding, so it is held much more strongly.'
+        ] },
+        { t: 'diagram', id: 'u3-sie-al', caption: 'Successive ionization energies of aluminum. The first three bars (amber) are the three valence electrons; the jump to IE₄ means the fourth electron comes from a core shell.', svg: () => sieSvg('Al', 'linear') },
+        { t: 'warn', items: ['The jump is <b>after</b> the last valence electron, not before it. If the jump is between IE₃ and IE₄, there are 3 valence electrons (not 4).', 'Do not mix up the group with the jump number for transition metals; this method is used for main-group elements.'] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Rank with a dip', problem: 'Rank C, Be and B from lowest to highest first ionization energy and justify.', steps: [
+          { h: 'Locate the elements', html: 'All three are in period 2: Be (group 2), B (group 13), C (group 14).' },
+          { h: 'General trend', html: 'IE generally increases left to right: Be < B < C. But Be → B is a <b>dip</b>.' },
+          { h: 'Apply the dip', html: 'B\'s outer electron is in 2p, higher in energy than Be\'s 2s electron, so ' + MG.n('B < Be') + '. C has more protons, so ' + MG.n('Be < C') + '.' },
+          { h: 'Answer', html: MG.f('B < Be < C') + ' (801, 900, 1086 kJ/mol).' }
+        ], answer: 'B < Be < C.' },
+        { t: 'example', title: 'Rank O, N and F', problem: 'Rank O, N and F from lowest to highest first ionization energy.', steps: [
+          { h: 'Same period', html: 'O (group 16), N (group 15) and F (group 17), all period 2.' },
+          { h: 'Trend and dip', html: 'The simple trend N < O < F is wrong because of the N → O dip. O\'s paired 2p electron is repelled by its partner and is easier to remove than N\'s unpaired one, so ' + MG.n('O < N') + '.' },
+          { h: 'F', html: 'Fluorine has the most protons and the highest effective nuclear charge: ' + MG.n('N < F') + '.' },
+          { h: 'Answer', html: MG.f('O < N < F') + ' (1314, 1402, 1681 kJ/mol).' }
+        ], answer: 'O < N < F.' },
+        { t: 'example', title: 'Identify an element from its successive IEs', problem: 'Element X is in period 3. Its successive ionization energies (kJ/mol) are: IE₁ = 578, IE₂ = 1817, IE₃ = 2745, IE₄ = 11 577, IE₅ = 14 842. How many valence electrons does X have, and what is X?', steps: [
+          { h: 'Look for the jump', html: 'The values rise gradually (578 → 1817 → 2745) and then jump from ' + MG.g('2745') + ' to ' + MG.g('11 577') + ' (about 4 times).' },
+          { h: 'Count before the jump', html: 'The jump comes after IE₃, so there are ' + MG.f('3 valence electrons') + '.', why: 'IE₄ removes a core electron, which is closer to the nucleus and not shielded by other electrons.' },
+          { h: 'Group and period', html: '3 valence electrons: group 13. Period 3: ' + MG.f('aluminum (Al)') + '.' }
+        ], answer: '3 valence electrons; X is aluminum.' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Successive ionization energy explorer', desc: 'Pick an element from hydrogen to calcium. The graph shows its successive ionization energies, with the big jump marked.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' }); let sym = 'Al', scale = 'linear';
+            const draw = () => {
+              const e = E.bySym[sym], v = E.valence(e.z), data = SIE[sym];
+              if (data.length <= v) { out.innerHTML = ''; info.innerHTML = '<p><b>' + e.name + '</b> has ' + (e.z === 1 ? 'only 1 electron' : e.z + ' electrons, all of them valence electrons') + ', so there is no core to jump into. IE values: ' + data.map(nf).join(', ') + ' kJ/mol.</p>'; return; }
+              out.innerHTML = sieSvg(sym, scale);
+              const rat = data.slice(1).map((x, i) => x / data[i]), jump = rat.indexOf(Math.max.apply(null, rat)) + 1;
+              info.innerHTML = '<p><b>' + e.name + '</b> (period ' + e.period + ', group ' + e.group + '): the biggest jump is after IE<sub>' + jump + '</sub> (' + nf(data[jump - 1]) + ' → ' + nf(data[jump]) + ', about ' + MG.fmtText(rat[jump - 1], 2) + ' times).</p><p>So there are <b>' + jump + '</b> valence electron' + (jump > 1 ? 's' : '') + ', which puts it in <b>group ' + grpFromV(jump) + '</b>.</p>';
+            };
+            root.appendChild(ctl.row(ctl.select('Element', Object.keys(SIE).map((s) => ({ v: s, t: E.bySym[s].z + '  ' + s + ' (' + E.bySym[s].name + ')' })), 'Al', (v) => { sym = v; draw(); }), ctl.select('Scale', [{ v: 'linear', t: 'Linear' }, { v: 'log', t: 'Log (shows small values)' }], 'linear', (v) => { scale = v; draw(); })));
+            root.appendChild(out); root.appendChild(info); draw();
+          },
+          states: [{ name: 'Al linear', set(r) { setSel(r, 'Al', 0); setSel(r, 'linear', 1); } }, { name: 'Na log', set(r) { setSel(r, 'Na', 0); setSel(r, 'log', 1); } }, { name: 'H', set(r) { setSel(r, 'H', 0); } }, { name: 'Ne', set(r) { setSel(r, 'Ne', 0); setSel(r, 'linear', 1); } }, { name: 'Ar log', set(r) { setSel(r, 'Ar', 0); setSel(r, 'log', 1); } }, { name: 'Be', set(r) { setSel(r, 'Be', 0); setSel(r, 'linear', 1); } }] },
+        { t: 'check', q: 'Which element has the <b>lowest</b> first ionization energy?', choices: ['Cl', 'Na', 'Ar', 'Mg'], answer: 1, why: 'All are in period 3. IE increases left to right, so the leftmost, Na, has the lowest value.' },
+        { t: 'check', q: 'Why is the first ionization energy of oxygen lower than that of nitrogen?', choices: ['Oxygen has fewer protons', 'Oxygen has a paired p electron whose repulsion makes it easier to remove', 'Oxygen has a larger number of energy levels', 'Oxygen is a metal'], answer: 1, why: 'Oxygen is 2p⁴: one 2p box holds two electrons that repel each other, so that electron is easier to remove than nitrogen\'s unpaired electron.', explain: ['Oxygen has more protons (8 versus 7).', null, 'Both are in period 2.', 'Oxygen is a nonmetal.'] },
+        { t: 'check', q: 'An element has IE₁ = 787, IE₂ = 1577, IE₃ = 3232, IE₄ = 4356, IE₅ = 16 091 kJ/mol. How many valence electrons does it have?', choices: ['3', '4', '5', '2'], answer: 1, why: 'The big jump (4356 → 16 091) comes after IE₄, so four electrons are valence electrons (group 14).' },
+        { t: 'drill', title: 'Valence electrons from the data', make: (R) => { const s = R.pick(['Na', 'Al', 'Si', 'P', 'S', 'Cl']), e = E.bySym[s], v = E.valence(e.z), vals = SIE[s].slice(0, v + 2);
+          return { q: 'An unknown period 3 element has these successive ionization energies (kJ/mol): ' + vals.map((x, i) => 'IE<sub>' + (i + 1) + '</sub> = ' + nf(x)).join(', ') + '. How many <b>valence electrons</b> does it have?', ans: v, hint: 'Find where the values jump suddenly. Count the values before the jump.', show: 'The big jump is between IE<sub>' + v + '</sub> (' + nf(vals[v - 1]) + ') and IE<sub>' + (v + 1) + '</sub> (' + nf(vals[v]) + '), so <b>' + v + '</b> valence electrons (group ' + grpFromV(v) + ', period 3: ' + e.name + ').' }; } },
+        { t: 'drill', title: 'Name the element', make: (R) => { const s = R.pick(['Na', 'Al', 'Si', 'P', 'S', 'Cl']), e = E.bySym[s], v = E.valence(e.z), vals = SIE[s].slice(0, v + 2);
+          return { q: 'An element in period 3 has successive ionization energies (kJ/mol): ' + vals.map(nf).join(', ') + '. Which element is it? (Type its symbol.)', ans: [s, e.name], hint: 'Count the electrons before the big jump to get the group, then use the period.', show: 'The jump is after value number ' + v + ', so ' + v + ' valence electrons, group ' + grpFromV(v) + ', period 3: <b>' + e.name + ' (' + s + ')</b>.' }; } }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2,T3,T4,T5,T6,T7];
 
   MG.registerUnit({
     id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',

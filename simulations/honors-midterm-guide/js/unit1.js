@@ -73,6 +73,7 @@
   .u1-est { border-bottom: 3px double var(--n); color: var(--n-t); font-weight: 800; }
   .u1-cert { color: var(--g-t); font-weight: 700; }
   .u1-mini { width: 100%; border-collapse: collapse; margin: .4rem 0; font-size: .92rem; } .u1-mini td, .u1-mini th { border: 1px solid var(--line); padding: .25rem .5rem; text-align: left; } .u1-mini th { background: var(--panel2); }
+  .ctl select { max-width: 100%; min-width: 0; } .ctl { min-width: 0; max-width: 100%; }
   .u1-hl { background: var(--k-bg); font-weight: 700; }
   `);
 
@@ -139,7 +140,7 @@
     const b = SV.make(660, 150, { title: 'Rounding on a number line', desc: 'The value 2.3468 sits between 2.34 and 2.35, past the halfway mark 2.345, so it rounds up to 2.35.' });
     const x0 = 70, x1 = 590, y = 96, xs = (v) => x0 + (v - 2.34) / 0.01 * (x1 - x0);
     b.line(40, y, 620, y, { stroke: SC.ink, sw: 2 });
-    [[2.34, '2.34'], [2.345, '2.345'], [2.35, '2.35']].forEach(([v, lab]) => { b.line(xs(v), y - 9, xs(v), y + 9, { sw: 2 }); b.text(xs(v), y + 28, lab, { size: 14, weight: 700 }); });
+    [[2.34, '2.34'], [2.345, '2.345'], [2.35, '2.35']].forEach(([v, lab]) => { b.line(xs(v), y, xs(v), y + 10, { sw: 2 }); b.text(xs(v), y + 28, lab, { size: 14, weight: 700 }); });
     b.text(xs(2.345), 18, 'halfway: 5 or more rounds up', { size: 13, weight: 700, fill: SC.k });
     b.text((x0 + xs(2.345)) / 2, 40, 'closer to 2.34: round DOWN', { size: 13, fill: SC.muted });
     b.text((x1 + xs(2.345)) / 2, 40, 'closer to 2.35: round UP', { size: 13, fill: SC.muted });
@@ -357,7 +358,7 @@
         html += '<p class="u1-big">' + a.count + ' significant figure' + (a.count === 1 ? '' : 's') + '</p>';
         const grp = {}; a.digits.forEach((d) => { if (!d.dot) (grp[d.rule] = grp[d.rule] || []).push(d.ch); });
         html += '<ul>' + Object.keys(grp).map((r) => '<li><b>' + grp[r].join(' ') + '</b>: ' + RULES[r] + '</li>').join('') + '</ul>';
-        if (grp['trailing-nodot']) html += '<p class="note"><b>Ambiguous zeros.</b> To show that those zeros count, add a decimal point at the end or use scientific notation (' + sci(a.digits.filter((d) => d.sig && !d.dot).map((d) => d.ch).join('').replace(/^(\d)/, '$1.'), '?').replace(' × 10<sup>?</sup>', '') + '… × 10<sup>n</sup>).</p>';
+        if (grp['trailing-nodot']) html += '<p class="note"><b>Ambiguous zeros.</b> To show that some of those zeros count, write the number with a decimal point at the end (like 2400.) or in scientific notation (like 2.40 × 10<sup>3</sup>).</p>';
       }
       out.innerHTML = html;
     };
@@ -756,7 +757,7 @@
           { t: 'p', html: 'Example: (12.5 − 10.25) × 3.0. The subtraction gives 2.25, good to the tenths, so 2 sig figs. Multiply by 3.0 (2 sig figs): 6.75 on the calculator, so the answer is 2 sig figs: <b>6.8</b>. (Rounding too early to 2.3 would give 6.9, which is off in the last digit. Test writers avoid such close calls, but rounding only at the end is always the safe habit.)' }
         ] },
         { t: 'warn', items: [
-          'Do not use the multiply rule for adding. 12.5 + 0.25 = 12.75, which is <b>12.8</b> (tenths), even though 12.5 has 3 sig figs and 0.25 has 2.',
+          'Do not use the multiply rule for adding. 12.5 + 0.26 = 12.76, which is <b>12.8</b> (tenths), even though 12.5 has 3 sig figs and 0.26 has 2.',
           'Do not round at every step. Repeated rounding piles up small errors.',
           'A final answer of 3.70 means 3 sig figs. If the rule says 3 sig figs, keep the trailing zero: writing 3.7 would claim less precision than you have.'
         ] },
@@ -1036,7 +1037,7 @@
         { t: 'table', caption: 'Typical instruments', head: ['Instrument', 'Smallest mark', 'Record to', 'Example'], rows: [
           ['Ruler (mm marks)', '0.1 cm', '0.01 cm', '6.35 cm'], ['Graduated cylinder (1 mL marks)', '1 mL', '0.1 mL', '14.3 mL'], ['Buret (0.1 mL marks)', '0.1 mL', '0.01 mL', '12.37 mL'], ['Thermometer (1 °C marks)', '1 °C', '0.1 °C', '23.6 °C'], ['Digital balance', 'n/a', 'every digit shown', '12.346 g']], rowHead: true },
         { t: 'diagram', id: 'u1-cyl', svg: dgCylinder, caption: 'The meniscus is the curved surface of the liquid. Read the bottom of the curve, with your eye level with the surface.' },
-        { t: 'diagram', id: 'u1-ruler', svg: dgRuler, caption: 'Three bars against a ruler marked in mm. Each reading has two certain decimals plus... no: one decimal from the marks (tenths of cm) and one estimated (hundredths).' },
+        { t: 'diagram', id: 'u1-ruler', svg: dgRuler, caption: 'Three bars against a ruler marked in mm. Each reading has one decimal place read from the marks (tenths of a cm) plus one estimated digit (hundredths).' },
         { t: 'warn', items: [
           'Line the object up with the <b>0 mark</b>, not with the end of the ruler (rulers often have a blank margin).',
           'Read a graduated cylinder at <b>eye level</b>. Looking from above or below shifts the reading (parallax).',

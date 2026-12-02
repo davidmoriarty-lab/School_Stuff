@@ -60,7 +60,8 @@
     let s = '<div style="max-width:100%;overflow-x:auto;padding:.3rem 0;text-align:center">' + g(startV) + ' ' + (facts.length && cancel ? cx(startU) : startU);
     facts.forEach((ft, i) => {
       const last = i === facts.length - 1, tv = ft.kind === 'n' ? n(ft.tv) : k(ft.tv);
-      s += ' × ' + frac(tv + ' ' + (cancel && !last ? cx(ft.tu) : ft.tu), (ft.kind === 'n' ? n(ft.bv) : k(ft.bv)) + ' ' + (cancel ? cx(ft.bu) : ft.bu));
+      const nw = (x) => '<span style="white-space:nowrap">' + x + '</span>';
+      s += ' × ' + frac(nw(tv + ' ' + (cancel && !last ? cx(ft.tu) : ft.tu)), nw((ft.kind === 'n' ? n(ft.bv) : k(ft.bv)) + ' ' + (cancel ? cx(ft.bu) : ft.bu)));
     });
     if (o.result) s += ' = ' + f(o.result);
     return s + '</div>';
@@ -153,21 +154,21 @@
   }
 
   function mapDiagram() {
-    const b = SV.make(720, 310, { title: 'The mole map', desc: 'Grams, particles and liters of gas all connect through moles.' });
+    const b = SV.make(720, 262, { title: 'The mole map', desc: 'Grams, particles and liters of gas all connect through moles.' });
     b.text(360, 24, 'MOLE TOWN: every trip passes through the mole', { size: 15, weight: 700 });
-    b.box(10, 95, 120, 70, 'Mass\n(grams)', { size: 15 });
-    b.box(300, 95, 120, 70, 'MOLES', { size: 18, fill: SV.C.panel, stroke: SV.C.f, sw: 3 });
-    b.box(580, 95, 135, 70, 'Particles\n(atoms, molecules,\nformula units)', { size: 13 });
-    b.box(300, 235, 120, 60, 'Volume\n(L of gas, STP)', { size: 14 });
-    b.line(130, 130, 300, 130, { arrow: 'both', stroke: SV.C.f, sw: 2 });
-    b.line(420, 130, 580, 130, { arrow: 'both', stroke: SV.C.f, sw: 2 });
-    b.line(360, 165, 360, 235, { arrow: 'both', stroke: SV.C.f, sw: 2 });
-    b.text(215, 108, '1 mol = molar mass (g)', { size: 12, weight: 600 });
-    b.text(215, 152, 'g → mol: ÷ molar mass', { size: 12 }); b.text(215, 168, 'mol → g: × molar mass', { size: 12 });
-    b.text(500, 94, '1 mol =', { size: 12, weight: 600 }); b.text(500, 110, '6.022 × 10^{23} particles', { size: 12, weight: 600 });
-    b.text(500, 152, 'mol → particles: ×', { size: 12 }); b.text(500, 168, 'particles → mol: ÷', { size: 12 });
-    b.text(348, 194, '1 mol = 22.4 L', { size: 12, weight: 600, anchor: 'end' }); b.text(348, 210, '(gas at STP)', { size: 12, anchor: 'end' });
-    b.text(372, 194, 'mol → L: × 22.4', { size: 12, anchor: 'start' }); b.text(372, 210, 'L → mol: ÷ 22.4', { size: 12, anchor: 'start' });
+    b.box(10, 58, 120, 70, 'Mass\n(grams)', { size: 15 });
+    b.box(300, 58, 120, 70, 'MOLES', { size: 18, fill: SV.C.panel, stroke: SV.C.f, sw: 3 });
+    b.box(580, 58, 135, 70, 'Particles\n(atoms, molecules,\nformula units)', { size: 13 });
+    b.box(300, 192, 120, 60, 'Volume\n(L of gas, STP)', { size: 14 });
+    b.line(130, 93, 300, 93, { arrow: 'both', stroke: SV.C.f, sw: 2 });
+    b.line(420, 93, 580, 93, { arrow: 'both', stroke: SV.C.f, sw: 2 });
+    b.line(360, 128, 360, 192, { arrow: 'both', stroke: SV.C.f, sw: 2 });
+    b.text(215, 72, '1 mol = molar mass (g)', { size: 12, weight: 600 });
+    b.text(215, 116, 'g → mol: ÷ molar mass', { size: 12 }); b.text(215, 132, 'mol → g: × molar mass', { size: 12 });
+    b.text(500, 56, '1 mol = 6.022 × 10^{23}', { size: 12, weight: 600 }); b.text(500, 72, 'particles', { size: 12, weight: 600 });
+    b.text(500, 116, 'mol → particles: multiply', { size: 12 }); b.text(500, 132, 'particles → mol: divide', { size: 12 });
+    b.text(348, 156, '1 mol = 22.4 L', { size: 12, weight: 600, anchor: 'end' }); b.text(348, 172, '(gas at STP)', { size: 12, anchor: 'end' });
+    b.text(372, 156, 'mol → L: × 22.4', { size: 12, anchor: 'start' }); b.text(372, 172, 'L → mol: ÷ 22.4', { size: 12, anchor: 'start' });
     return b.html();
   }
 
@@ -628,7 +629,7 @@
     return { t: 'example', title: 'Percent composition of a compound', problem: 'Find the percent by mass of each element in aluminum oxide, ' + g(fm(Fm)) + '.',
       steps: [step('Molar mass (the whole)', massLines(Fm)), step('Each part ÷ whole × 100', c.rows.map((r) => fm(r.el) + ': ' + m2(r.sub) + ' ÷ ' + m2(c.total) + ' × 100 = ' + f(r.pct.toFixed(2) + '%')).join('<br>'), 'The part is the mass of that element in ONE mole of the compound.'),
         step('Check the sum', c.rows.map((r) => r.pct.toFixed(2)).join(' + ') + ' = ' + (c.rows.reduce((t, r) => t + r.pct, 0)).toFixed(2) + '%.', 'The percents must add to 100% (within rounding).')],
-      answer: c.rows.map((r) => r.pct.toFixed(2) + '% ' + EL[r.el].name).join(', ') + '.' };
+      answer: c.rows.map((r) => r.pct.toFixed(2) + '% ' + EL[r.el].name.toLowerCase()).join(', ') + '.' };
   })();
   const ex4b = (() => {
     const Fm = 'CO(NH2)2', pN = pctOf(Fm, 'N'), samp = 250.0, mN = samp * pN / 100;
@@ -688,8 +689,8 @@
   const ex5a = (() => {
     const items = [{ el: 'Na', grams: 32.4 }, { el: 'S', grams: 22.6 }, { el: 'O', grams: 45.0 }], r = CH.empirical(items), form = CH.formulaString(items.map((it, i) => ({ el: it.el, n: r.final[i] })));
     return { t: 'example', title: 'Three elements, from percents', problem: 'A compound is ' + g('32.4%') + ' sodium, ' + g('22.6%') + ' sulfur and ' + g('45.0%') + ' oxygen by mass. Find its empirical formula.',
-      steps: [step('Assume 100 g', 'Percent becomes grams: ' + items.map((it) => g(it.grams + ' g ' + it.el)).join(', ') + '.', 'Percent means "per 100", so a 100 g sample makes the numbers easy.'),
-        step('Grams → moles', items.map((it, i) => it.grams + ' g ÷ ' + k(m2(EL[it.el].mass)) + ' g/mol = ' + n(r.moles[i].toFixed(4)) + ' mol ' + it.el).join('<br>')),
+      steps: [step('Assume 100 g', 'Percent becomes grams: ' + items.map((it) => g(it.grams.toFixed(1) + ' g ' + it.el)).join(', ') + '.', 'Percent means "per 100", so a 100 g sample makes the numbers easy.'),
+        step('Grams → moles', items.map((it, i) => it.grams.toFixed(1) + ' g ÷ ' + k(m2(EL[it.el].mass)) + ' g/mol = ' + n(r.moles[i].toFixed(4)) + ' mol ' + it.el).join('<br>')),
         step('Divide by the smallest', 'Smallest = ' + r.min.toFixed(4) + ' mol (' + items[r.moles.indexOf(r.min)].el + ').<br>' + items.map((it, i) => it.el + ': ' + r.moles[i].toFixed(4) + ' ÷ ' + r.min.toFixed(4) + ' = ' + r.ratios[i].toFixed(3)).join('<br>'), 'Within about ±0.1 of a whole number, round.'),
         step('Whole numbers → formula', 'Ratio ' + r.final.join(' : ') + ' → ' + f(fm(form)), 'Na : S : O = 2 : 1 : 4 gives Na₂SO₄.')],
       answer: fm(form) + '.' };
@@ -697,7 +698,7 @@
   const ex5b = (() => {
     const items = [{ el: 'Fe', grams: 69.9 }, { el: 'O', grams: 30.1 }], r = CH.empirical(items), form = CH.formulaString(items.map((it, i) => ({ el: it.el, n: r.final[i] })));
     return { t: 'example', title: 'A ratio that needs multiplying (x.5)', problem: 'An iron oxide is ' + g('69.9%') + ' Fe and ' + g('30.1%') + ' O. Find its empirical formula.',
-      steps: [step('Grams → moles (100 g sample)', items.map((it, i) => it.grams + ' g ÷ ' + k(m2(EL[it.el].mass)) + ' = ' + n(r.moles[i].toFixed(4)) + ' mol ' + it.el).join('<br>')),
+      steps: [step('Grams → moles (100 g sample)', items.map((it, i) => it.grams.toFixed(1) + ' g ÷ ' + k(m2(EL[it.el].mass)) + ' = ' + n(r.moles[i].toFixed(4)) + ' mol ' + it.el).join('<br>')),
         step('Divide by the smallest', items.map((it, i) => it.el + ': ' + r.ratios[i].toFixed(3)).join('<br>') + '<br>Fe : O = 1 : ' + r.ratios[1].toFixed(2) + '.', 'A decimal of .5 is NOT close to a whole number. Do not round it.'),
         step('Multiply by 2 (decimal .5)', r.ratios.map((x) => (x * 2).toFixed(2)).join(' : ') + ' → ' + r.final.join(' : '), 'Multiply every number, not just the odd one.'), step('Formula', f(fm(form)))],
       answer: fm(form) + '.' };
@@ -740,8 +741,8 @@
             const d = P.order.map((e) => P.counts[e]).reduce(gcd), emp = P.order.map((e) => ({ el: e, n: P.counts[e] / d })); if (emp.some((x) => x.n > 6)) continue;
             const empF = CH.formulaString(emp), c = CH.composition(parse(empF)), items = c.rows.map((r) => ({ el: r.el, grams: MG.round(r.pct, 3) })), rr = CH.empirical(items);
             if (!rr.ok || rr.final.some((v, i) => v !== emp[i].n)) continue;
-            return { q: 'A compound is ' + items.map((it) => g(it.grams + '%') + ' ' + EL[it.el].name.toLowerCase()).join(', ') + ' by mass. What is its empirical formula? (Write the elements in the order given.)', ans: [empF], hint: 'Assume 100 g, convert to moles, divide by the smallest, multiply if the decimals need it.',
-              show: items.map((it, i) => it.grams + ' g ÷ ' + m2(EL[it.el].mass) + ' = ' + rr.moles[i].toFixed(4) + ' mol; ÷ ' + rr.min.toFixed(4) + ' = ' + rr.ratios[i].toFixed(3)).join('<br>') + (rr.mult > 1 ? '<br>Multiply by ' + rr.mult + '.' : '') + '<br>Ratio ' + rr.final.join(' : ') + ' → ' + f(fm(empF)) };
+            return { q: 'A compound is ' + items.map((it) => g(F(it.grams, 3) + '%') + ' ' + EL[it.el].name.toLowerCase()).join(', ') + ' by mass. What is its empirical formula? (Write the elements in the order given.)', ans: [empF], hint: 'Assume 100 g, convert to moles, divide by the smallest, multiply if the decimals need it.',
+              show: items.map((it, i) => F(it.grams, 3) + ' g ÷ ' + m2(EL[it.el].mass) + ' = ' + rr.moles[i].toFixed(4) + ' mol; ÷ ' + rr.min.toFixed(4) + ' = ' + rr.ratios[i].toFixed(3)).join('<br>') + (rr.mult > 1 ? '<br>Multiply by ' + rr.mult + '.' : '') + '<br>Ratio ' + rr.final.join(' : ') + ' → ' + f(fm(empF)) };
           }
           return { q: 'A compound is 40.0% carbon, 6.71% hydrogen and 53.3% oxygen. Empirical formula?', ans: ['CH2O'], show: 'CH2O' };
         } },
@@ -752,7 +753,7 @@
             const items = [{ el: pair[0], grams: MG.round(a * EL[pair[0]].mass * R.num(0.4, 0.9, 2), 3) }]; items.push({ el: pair[1], grams: MG.round(items[0].grams / EL[pair[0]].mass / a * b * EL[pair[1]].mass, 3) });
             const rr = CH.empirical(items); if (!rr.ok || rr.final[0] !== a || rr.final[1] !== b) continue;
             const emp = CH.formulaString(items.map((it, i) => ({ el: it.el, n: rr.final[i] })));
-            return { q: 'A sample has ' + g(items[0].grams + ' g') + ' of ' + EL[items[0].el].name.toLowerCase() + ' and ' + g(items[1].grams + ' g') + ' of ' + EL[items[1].el].name.toLowerCase() + '. Empirical formula? (Write ' + items[0].el + ' first.)', ans: [emp], hint: 'Grams → moles → divide by the smaller → whole numbers (multiply if the decimal is .5, .33 ...).',
+            return { q: 'A sample has ' + g(F(items[0].grams, 3) + ' g') + ' of ' + EL[items[0].el].name.toLowerCase() + ' and ' + g(F(items[1].grams, 3) + ' g') + ' of ' + EL[items[1].el].name.toLowerCase() + '. Empirical formula? (Write ' + items[0].el + ' first.)', ans: [emp], hint: 'Grams → moles → divide by the smaller → whole numbers (multiply if the decimal is .5, .33 ...).',
               show: items.map((it, i) => it.grams + ' g ÷ ' + m2(EL[it.el].mass) + ' = ' + rr.moles[i].toFixed(4) + ' mol; ÷ ' + rr.min.toFixed(4) + ' = ' + rr.ratios[i].toFixed(3)).join('<br>') + (rr.mult > 1 ? '<br>Multiply by ' + rr.mult + '.' : '') + '<br>' + rr.final.join(' : ') + ' → ' + f(fm(emp)) };
           }
           return { q: 'A sample has 2.00 g of magnesium and 0.77 g of nitrogen. Empirical formula? (Mg first.)', ans: ['Mg3N2'], show: 'Mg₃N₂' };
@@ -774,7 +775,7 @@
     const items = [{ el: 'C', grams: 54.5 }, { el: 'H', grams: 9.15 }, { el: 'O', grams: 36.3 }], r = CH.empirical(items), emp = CH.formulaString(items.map((it, i) => ({ el: it.el, n: r.final[i] }))), Me = mm(emp), M = 88.11, nn = Math.round(M / Me);
     const mol = CH.formulaString(items.map((it, i) => ({ el: it.el, n: r.final[i] * nn })));
     return { t: 'example', title: 'Percent composition all the way to the molecular formula', problem: 'A compound is ' + g('54.5%') + ' C, ' + g('9.15%') + ' H and ' + g('36.3%') + ' O, with a molar mass of ' + g('88.11') + ' g/mol. Find the molecular formula.',
-      steps: [step('Empirical formula', items.map((it, i) => it.grams + ' g ÷ ' + m2(EL[it.el].mass) + ' = ' + r.moles[i].toFixed(3) + ' mol').join('<br>') + '<br>÷ smallest: ' + r.ratios.map((x) => x.toFixed(2)).join(' : ') + ' → ' + r.final.join(' : ') + ' → ' + f(fm(emp)), 'The .5 appeared for H only if the others are not whole: here all are whole after dividing.'),
+      steps: [step('Empirical formula', items.map((it, i) => it.grams + ' g ÷ ' + m2(EL[it.el].mass) + ' = ' + r.moles[i].toFixed(3) + ' mol').join('<br>') + '<br>÷ smallest: ' + r.ratios.map((x) => x.toFixed(2)).join(' : ') + ' → ' + r.final.join(' : ') + ' → ' + f(fm(emp)), 'Each ratio is within 0.1 of a whole number, so no multiplier is needed.'),
         step('Empirical mass', fm(emp) + ' = ' + k(m2(Me)) + ' g/mol'), step('n', M + ' ÷ ' + m2(Me) + ' = ' + n((M / Me).toFixed(2)) + ' → ' + n(nn)), step('Molecular formula', nn + ' × ' + fm(emp) + ' = ' + f(fm(mol)))],
       answer: fm(mol) + ' (molar mass ' + m2(mm(mol)) + ' g/mol).' };
   })();

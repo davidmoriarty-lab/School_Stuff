@@ -464,7 +464,108 @@
       ] }
     ]
   };
-  const TOPICS = [T1,T2,T3];
+
+  /* =====================================================  TOPIC 4: ions  ===================================================== */
+  const condIon = (z, ch) => { const ne = z - ch; return NOBLE[ne] ? '[' + NOBLE[ne] + ']' : E.configStr(z, { charge: ch, condensed: true }); };
+  function ionBohrDiagram() {
+    const b = SV.make(720, 232, { title: 'Atoms becoming ions', desc: 'Sodium loses its outer electron and chlorine gains one, shown with Bohr models' });
+    const cy = 86, o = { r1: 24, step: 17, r0: 14 };
+    [[75, 11, 0, 'Na', '2, 8, 1', '11 p, 11 e⁻'], [285, 11, 1, 'Na^{+}', '2, 8', '11 p, 10 e⁻'], [435, 17, 0, 'Cl', '2, 8, 7', '17 p, 17 e⁻'], [645, 17, -1, 'Cl^{−}', '2, 8, 8', '17 p, 18 e⁻']].forEach(([cx, z, ch, name, sh, pe]) => {
+      bohr(b, cx, cy, z, Object.assign({ charge: ch, ghost: ch === 1 }, o));
+      b.text(cx, cy + 86, name + '  (' + sh + ')', { size: 14, weight: 700 }); b.text(cx, cy + 105, pe, { size: 12, fill: C.muted });
+    });
+    b.line(146, cy, 222, cy, { stroke: C.k, sw: 2, arrow: 'end' }); b.text(184, cy - 10, 'loses 1 e⁻', { size: 13, weight: 700, fill: C.k });
+    b.line(506, cy, 580, cy, { stroke: C.k, sw: 2, arrow: 'end' }); b.text(543, cy - 10, 'gains 1 e⁻', { size: 13, weight: 700, fill: C.k });
+    b.text(360, 222, 'Dashed ring: the shell Na+ no longer has. Na+ and Cl− both end with a full outer shell.', { size: 12, fill: C.muted });
+    return b.html();
+  }
+  function feIonDiagram() {
+    const b = SV.make(720, 232, { title: 'Iron loses 4s electrons first', desc: 'Orbital boxes for 4s and 3d in Fe, Fe2+ and Fe3+' });
+    [['Fe', [2], [2, 1, 1, 1, 1], 'Fe: 4s² 3d⁶'], ['Fe^{2+}', [0], [2, 1, 1, 1, 1], 'lose both 4s electrons first'], ['Fe^{3+}', [0], [1, 1, 1, 1, 1], 'then one 3d electron: 3d⁵ (half full)']].forEach(([nm, s4, d3, note], i) => {
+      const y = 14 + i * 72; b.text(30, y + 20, nm, { anchor: 'start', size: 15, weight: 700 });
+      orbRow(b, 110, y, '4s', s4, { bw: 34 }); orbRow(b, 190, y, '3d', d3, { bw: 34 });
+      b.text(400, y + 20, note, { anchor: 'start', size: 14 });
+    });
+    return b.html();
+  }
+
+  const T4 = {
+    id: 'u3-ions', title: 'Electron configurations of ions', summary: 'Cations lose from the highest shell first, anions add electrons, isoelectronic species, and why ions get noble-gas configurations.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: 'An <b>ion</b> is an atom (or group of atoms) with a charge because its number of electrons no longer equals its number of protons. The <b>number of protons never changes</b>; only the electrons do. A <b>cation</b> is positive (electrons lost) and an <b>anion</b> is negative (electrons gained).' },
+        { t: 'key', title: 'Key ideas: writing ion configurations', items: [
+          'Electrons in an ion = protons − charge. For <b>S²⁻</b>: 16 − (−2) = 18 electrons. For <b>Al³⁺</b>: 13 − 3 = 10.',
+          '<b>Cations:</b> start from the neutral atom\'s configuration and <b>remove electrons from the shell with the highest n first</b> (then from the highest l if tied).',
+          '<b>Transition metals lose their s electrons before their d electrons</b>: Fe is [Ar] 4s² 3d⁶, Fe²⁺ is [Ar] 3d⁶ (not 4s² 3d⁴), and Fe³⁺ is [Ar] 3d⁵.',
+          '<b>Anions:</b> keep adding electrons using the normal filling order. Cl⁻ is 17 + 1 = 18 electrons: 1s² 2s² 2p⁶ 3s² 3p⁶ = [Ar].',
+          '<b>Isoelectronic</b> species have the <b>same number of electrons</b> (and the same configuration) but different numbers of protons.'
+        ] },
+        { t: 'diagram', id: 'u3-ion-bohr', caption: 'Sodium gives up its single valence electron, so the whole third shell disappears. Chlorine gains one electron to complete its outer shell.', svg: ionBohrDiagram },
+        { t: 'h', html: 'Why main-group ions have noble-gas configurations' },
+        { t: 'p', html: 'A noble gas has a completely filled outer shell (s² p⁶, or 1s² for helium), which is a very stable arrangement. Metals in groups 1, 2 and 13 have only 1 to 3 valence electrons, so it is easier to <b>lose</b> them and be left with the filled shell below. Nonmetals in groups 15 to 17 need only 1 to 3 more electrons to complete their octet, so they <b>gain</b> electrons. That is why the common ions are Na⁺, Mg²⁺, Al³⁺ and N³⁻, O²⁻, F⁻.' },
+        { t: 'table', caption: 'A family of isoelectronic species: all have 10 electrons (1s² 2s² 2p⁶)', head: ['Species', MG.fm('N^3-'), MG.fm('O^2-'), MG.fm('F^-'), 'Ne', MG.fm('Na^+'), MG.fm('Mg^2+'), MG.fm('Al^3+')], rows: [['Protons', '7', '8', '9', '10', '11', '12', '13'], ['Electrons', '10', '10', '10', '10', '10', '10', '10']], rowHead: true, note: 'Only the number of protons differs. This matters for size: see the ionic radius topic.' }
+      ] },
+      { title: 'Transition metal ions', blocks: [
+        { t: 'p', html: 'Transition metals can form more than one ion (Fe²⁺ and Fe³⁺, Cu⁺ and Cu²⁺), and they do not become noble-gas configurations. The rule is the same as before: <b>the highest shell loses electrons first</b>. In period 4 that is the 4s subshell, even though 4s was filled before 3d.' },
+        { t: 'diagram', id: 'u3-fe-ions', caption: 'Iron becoming Fe²⁺ and Fe³⁺. The empty 4s box after losing electrons shows that 4s is emptied first.', svg: feIonDiagram },
+        { t: 'warn', items: [
+          'Removing electrons from 3d first (giving Fe²⁺ = [Ar] 4s² 3d⁴) is wrong.',
+          'Do not write 4s² in an ion where the s electrons are gone.',
+          'Zn²⁺ is [Ar] 3d¹⁰ and has no unpaired electrons. Most transition metal ions are paramagnetic.'
+        ] },
+        { t: 'tip', items: ['On a multiple-choice test, first count electrons in the ion. Many wrong choices have the wrong total.'] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Configuration of an anion', problem: 'Write the full electron configuration of the sulfide ion, S²⁻, and name the noble gas it matches.', steps: [
+          { h: 'Count electrons', html: 'S has Z = ' + MG.g('16') + ' protons. Charge ' + MG.g('2−') + ' means 2 extra electrons: 16 + 2 = ' + MG.n('18') + '.' },
+          { h: 'Fill 18 electrons', html: MG.f('1s² 2s² 2p⁶ 3s² 3p⁶') + ' (3p is now completely full).' },
+          { h: 'Noble gas', html: 'Eighteen electrons: ' + MG.f('argon') + '. S²⁻ is isoelectronic with Ar, so its condensed configuration is [Ar].' }
+        ], answer: '1s² 2s² 2p⁶ 3s² 3p⁶ = [Ar].' },
+        { t: 'example', title: 'Configuration of a transition metal cation', problem: 'Write the condensed configuration of Mn²⁺ and say how many unpaired electrons it has.', steps: [
+          { h: 'Neutral atom', html: 'Mn (Z = 25) is [Ar] 4s² 3d⁵.' },
+          { h: 'Remove 2 electrons from the highest shell', html: 'The highest shell is n = 4, so both 4s electrons go: ' + MG.f('[Ar] 3d⁵') + '.', why: 'The 4s electrons are farther from the nucleus on average than the 3d electrons, so they are removed first.' },
+          { h: 'Unpaired electrons', html: 'Five electrons in five 3d boxes, one each (Hund): ' + MG.n('5 unpaired') + '.' }
+        ], answer: '[Ar] 3d⁵; 5 unpaired electrons.' },
+        { t: 'example', title: 'Which ions are isoelectronic?', problem: 'Which of these has the same electron configuration as K⁺: Cl⁻, Ca²⁺, Na⁺, Ne?', steps: [
+          { h: 'Electrons in K⁺', html: 'K has 19 protons; losing one electron gives 18.' },
+          { h: 'Count the others', html: 'Cl⁻: 17 + 1 = 18. Ca²⁺: 20 − 2 = 18. Na⁺: 11 − 1 = 10. Ne: 10.' },
+          { h: 'Match', html: 'Cl⁻ and Ca²⁺ both have ' + MG.n('18 electrons') + ' (1s² 2s² 2p⁶ 3s² 3p⁶), like K⁺.' }
+        ], answer: 'Cl⁻ and Ca²⁺ (all three are isoelectronic with argon).' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Ion builder', desc: 'Pick an element and a charge. The widget counts protons and electrons, writes the configuration and draws the Bohr model.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' });
+            let zz = 11, cc = 1;
+            const draw = () => {
+              const e = el(zz), ne = zz - cc; out.innerHTML = ''; 
+              if (ne < 1) { info.innerHTML = '<p><b>' + e.name + ' only has ' + zz + ' electrons</b>, so it cannot lose ' + cc + '. Pick a smaller charge.</p>'; return; }
+              if (ne > 36) { info.innerHTML = '<p>That would be more than 36 electrons, beyond what this widget draws.</p>'; return; }
+              const b = SV.make(300, 240, { title: 'Bohr model of ' + e.sym + ' with charge ' + cc, desc: 'Shells and electrons of the ion' });
+              bohr(b, 150, 110, zz, { charge: cc, r1: 30, step: 20, r0: 14, ghost: cc > 0 });
+              b.text(150, 226, ionSv(e.sym, cc) + '  (' + trimShells(zz, cc).join(', ') + ')', { size: 15, weight: 700 }); out.innerHTML = b.html();
+              const common = e.charge, nob = NOBLE[ne];
+              info.innerHTML = '<p><b>' + ionH(e.sym, cc) + '</b>: ' + zz + ' protons, <b>' + ne + ' electrons</b></p><p>Full configuration: ' + cfg('<b>' + E.configStr(zz, { charge: cc }) + '</b>') + '</p><p>Condensed: ' + cfg('<b>' + condIon(zz, cc) + '</b>') + '</p>' +
+                '<p>Unpaired electrons: <b>' + unpaired(zz, cc) + '</b>' + (nob ? ' &middot; <b>Isoelectronic with ' + nob + '</b> (noble-gas configuration)' : '') + '</p>' +
+                (cc === 0 ? '' : (common === cc ? '<p>This is the common ion of ' + e.name + '.</p>' : '<p>Note: the most common charge for ' + e.name + ' is ' + (common === null ? 'variable' : (common > 0 ? '+' : '') + common) + '; this charge is less usual.</p>'));
+            };
+            const sel = ctl.select('Element', E.list.filter((e) => e.z >= 3 && e.z <= 35).map((e) => ({ v: e.z, t: e.z + '  ' + e.sym + ' (' + e.name + ')' })), 11, (v) => { zz = +v; draw(); });
+            const chs = ctl.select('Charge', [{ v: 4, t: '+4' }, { v: 3, t: '+3' }, { v: 2, t: '+2' }, { v: 1, t: '+1' }, { v: 0, t: '0 (neutral)' }, { v: -1, t: '−1' }, { v: -2, t: '−2' }, { v: -3, t: '−3' }], 1, (v) => { cc = +v; draw(); });
+            root.appendChild(ctl.row(sel, chs)); root.appendChild(out); root.appendChild(info); draw();
+          },
+          states: [{ name: 'Na+', set(r) { setSel(r, 11, 0); setSel(r, 1, 1); } }, { name: 'S2-', set(r) { setSel(r, 16, 0); setSel(r, -2, 1); } }, { name: 'Fe3+', set(r) { setSel(r, 26, 0); setSel(r, 3, 1); } }, { name: 'Li+4 invalid', set(r) { setSel(r, 3, 0); setSel(r, 4, 1); } }, { name: 'Br-', set(r) { setSel(r, 35, 0); setSel(r, -1, 1); } }] },
+        { t: 'check', q: 'What is the configuration of Zn²⁺?', choices: ['[Ar] 4s² 3d⁸', '[Ar] 3d¹⁰', '[Ar] 4s² 3d¹⁰', '[Ar] 4s² 4p²'], answer: 1, why: 'Zn is [Ar] 4s² 3d¹⁰. Losing two electrons removes both 4s electrons first, leaving [Ar] 3d¹⁰.', explain: ['That would take two electrons from 3d, but 4s goes first.', null, 'That is the neutral atom.', 'This has the right number of electrons for Ge, not Zn²⁺.'] },
+        { t: 'check', q: 'Which species is <b>not</b> isoelectronic with the others?', choices: ['O²⁻', 'F⁻', 'Mg²⁺', 'Al⁺'], answer: 3, why: 'O²⁻, F⁻ and Mg²⁺ all have 10 electrons. Al⁺ has 13 − 1 = 12 electrons.' },
+        { t: 'check', q: 'Why does magnesium form Mg²⁺ and not Mg⁺ or Mg³⁺?', choices: ['Losing exactly 2 electrons leaves the stable filled-shell configuration of neon', 'Mg has only 2 protons', 'Mg²⁺ has more protons than Mg', 'Mg⁺ would have the configuration of argon'], answer: 0, why: 'Mg is [Ne] 3s². Removing the two 3s electrons leaves [Ne]. Removing a third would break into the stable 2p⁶ subshell, which takes much more energy.' },
+        { t: 'drill', title: 'Electrons in an ion', make: (R) => { const pairs = [[7, -3], [8, -2], [9, -1], [11, 1], [12, 2], [13, 3], [15, -3], [16, -2], [17, -1], [19, 1], [20, 2], [34, -2], [35, -1], [3, 1], [4, 2], [26, 3], [26, 2], [29, 2], [30, 2]], p = R.pick(pairs), e = el(p[0]);
+          return { q: 'How many electrons does the ion <b>' + ionH(e.sym, p[1]) + '</b> have?', ans: p[0] - p[1], hint: 'Electrons = protons − charge. Protons = atomic number.', show: e.sym + ' has ' + p[0] + ' protons. Electrons = ' + p[0] + ' − (' + (p[1] > 0 ? '+' : '−') + Math.abs(p[1]) + ') = <b>' + (p[0] - p[1]) + '</b>.' }; } },
+        { t: 'drill', title: 'Which noble gas?', make: (R) => { const pairs = [[7, -3], [8, -2], [9, -1], [11, 1], [12, 2], [13, 3], [15, -3], [16, -2], [17, -1], [19, 1], [20, 2], [34, -2], [35, -1], [37, 1], [38, 2], [3, 1], [4, 2]], p = R.pick(pairs), e = el(p[0]), ng = NOBLE[p[0] - p[1]];
+          return { q: 'The ion <b>' + ionH(e.sym, p[1]) + '</b> has the same electron configuration as which noble gas? (Type its symbol.)', ans: [ng, ng.toLowerCase()], hint: 'Count the electrons of the ion, then match: He 2, Ne 10, Ar 18, Kr 36.', show: 'Electrons = ' + p[0] + ' − (' + (p[1] > 0 ? '+' : '−') + Math.abs(p[1]) + ') = ' + (p[0] - p[1]) + ', the same as <b>' + ng + '</b>.' }; } }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2,T3,T4];
 
   MG.registerUnit({
     id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',

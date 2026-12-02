@@ -565,7 +565,202 @@
       ] }
     ]
   };
-  const TOPICS = [T1,T2,T3,T4];
+
+  /* =====================================================  TOPIC 5: Coulomb's law  ===================================================== */
+  function shieldDiagram() {
+    const b = SV.make(720, 256, { title: 'Shielding in sodium', desc: 'The nucleus attracts the valence electron while the core electrons repel it, so the net pull is about +1' });
+    b.box(40, 104, 150, 72, 'Nucleus\n11 protons: 11+', { size: 14, fill: C.panel2, stroke: C.p });
+    b.box(270, 104, 190, 72, 'Core electrons\n10 e⁻ (shells 1 and 2)', { size: 14, fill: C.panel2, stroke: C.e });
+    b.box(540, 104, 140, 72, 'Valence\nelectron (1 e⁻)', { size: 14, fill: C.panel2, stroke: C.k });
+    b.line(190, 140, 270, 140, { stroke: C.p, sw: 2, arrow: 'end' }); b.text(230, 128, 'pulls', { size: 12, fill: C.muted });
+    b.line(460, 140, 540, 140, { stroke: C.bad, sw: 2, arrow: 'end' }); b.text(500, 128, 'repel', { size: 12, fill: C.muted });
+    b.path('M 115 104 C 115 36 610 36 610 104', { stroke: C.accent, sw: 2.2, arrow: 'end' });
+    b.text(362, 34, 'attraction: all 11 protons pull the valence electron', { size: 13, weight: 700, fill: C.accent });
+    b.box(40, 200, 640, 44, 'Net pull felt by the valence electron ≈ 11 − 10 = +1  (effective nuclear charge)', { size: 14, fill: C.panel });
+    return b.html();
+  }
+  const K_E2 = 8.99e9 * 1.602e-19 * 1.602e-19;
+  const coul = (q1, q2, rpm) => K_E2 * q1 * q2 / Math.pow(rpm * 1e-12, 2);
+
+  const T5 = {
+    id: 'u3-coulomb', title: 'Coulomb\'s law and trend explanations', summary: 'Charge, distance, effective nuclear charge and shielding: the reasoning behind every periodic trend.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: 'Every periodic trend in this unit has the same explanation: the pull between the positive <b>nucleus</b> and the negative <b>valence electrons</b>. <b>Coulomb\'s law</b> says how strong that pull is.' },
+        { t: 'rule', title: 'Coulomb\'s law', html: MG.eq('F = k · ' + MG.frac('q<sub>1</sub> q<sub>2</sub>', 'd<sup>2</sup>')) + 'F = force (attraction for opposite charges), q = the charges, d = the distance between them, k = a constant (8.99 × 10<sup>9</sup> N·m²/C²). So <b>F is proportional to q₁q₂ and inversely proportional to d²</b>.' },
+        { t: 'key', title: 'Key ideas: reading Coulomb\'s law', items: [
+          '<b>More charge, more force.</b> More protons in the nucleus means a stronger pull on each electron. Doubling a charge doubles the force.',
+          '<b>More distance, much less force.</b> Doubling the distance cuts the force to <b>one quarter</b>; tripling it gives one ninth.',
+          '<b>Nuclear charge</b> = the number of protons (Z). <b>Core electrons</b> are inner-shell electrons; they repel the valence electrons and <b>shield</b> (screen) them from the nucleus.',
+          '<b>Effective nuclear charge</b> (Z<sub>eff</sub>) = the pull a valence electron really feels ≈ <b>protons − core electrons</b>.',
+          'Going <b>down a group</b>: more shells, so the valence electrons are <b>farther away</b> and <b>more shielded</b>. Going <b>across a period</b>: shells and shielding stay the same but protons increase, so Z<sub>eff</sub> goes up.'
+        ] },
+        { t: 'diagram', id: 'u3-shield', caption: 'Shielding. The sodium valence electron is attracted by 11 protons but repelled by the 10 core electrons between it and the nucleus, so it feels a pull of only about +1.', svg: shieldDiagram },
+        { t: 'warn', items: ['Shielding comes from <b>core</b> electrons. Electrons in the same shell as the valence electron shield each other only a little.', 'Do not say "more electrons means bigger". Say <b>more shells</b> means farther from the nucleus.', 'Distance is <b>squared</b> in the law, so distance matters more than charge when there is a big change.'] }
+      ] },
+      { title: 'Writing the justification', blocks: [
+        { t: 'p', html: 'Questions often say <i>"Justify your answer using Coulomb\'s law."</i> Full credit comes from three parts: a <b>claim</b> (the answer), <b>evidence</b> (where the elements are on the table or what their numbers are) and <b>reasoning</b> (Coulomb\'s law).' },
+        { t: 'rule', title: 'Fill-in sentence frame', html: '<b>Claim:</b> ___ has the (larger / smaller) (atomic radius / ionization energy).<br><b>Evidence:</b> ___ has (more / fewer) (protons / energy levels) than ___.<br><b>Reasoning:</b> Because ___ has (more energy levels, so its valence electrons are <b>farther</b> from the nucleus and more shielded / more protons in the same energy level, so a higher effective nuclear charge), the (attraction / force) between the nucleus and the valence electrons is (greater / weaker) by Coulomb\'s law (F ∝ q₁q₂/d²). So the valence electrons are held (more / less) tightly.' },
+        { t: 'tip', title: 'Wording that earns credit', items: ['Use the words <b>nucleus</b>, <b>valence electrons</b>, <b>energy levels</b> (or shells), <b>distance</b>, <b>attraction</b> and <b>Coulomb\'s law</b>.', 'Name <b>both</b> elements and compare them directly. A vague "it has a stronger pull" is not enough.', 'For trends down a group say <b>distance and shielding</b>; for trends across a period say <b>more protons, same shell</b>.'] },
+        { t: 'example', title: 'A complete justification', problem: 'Justify why sodium has a larger atomic radius than chlorine.', steps: [
+          { h: 'Claim', html: 'Sodium has the larger atomic radius.' },
+          { h: 'Evidence', html: 'Na and Cl are both in period 3 (same number of energy levels), but Na has ' + MG.g('11') + ' protons and Cl has ' + MG.g('17') + '.' },
+          { h: 'Reasoning', html: 'The valence electrons of both are in the same shell with the same amount of shielding. Chlorine\'s larger nuclear charge gives a greater attraction (Coulomb\'s law, F ∝ q₁q₂/d²), which pulls the valence electrons in closer. Sodium\'s smaller nuclear charge pulls them less, so its radius is larger.' }
+        ], answer: 'Same shell, fewer protons in Na means weaker pull and a larger radius.' }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Scaling with the law', problem: 'Two opposite charges attract with force F. What happens to the force if one charge is doubled and the distance is tripled?', steps: [
+          { h: 'Write the proportion', html: 'F ∝ ' + MG.frac('q<sub>1</sub> q<sub>2</sub>', 'd<sup>2</sup>') },
+          { h: 'Apply each change', html: 'One charge × ' + MG.g('2') + ' makes the top × 2. Distance × ' + MG.g('3') + ' makes the bottom × 3² = 9.' },
+          { h: 'Combine', html: 'New force = F × 2 ÷ 9 = ' + MG.f('0.22 F') + ' (about 22% of the original).' }
+        ], answer: 'The force becomes 2/9 of the original, about 0.22 F.' },
+        { t: 'example', title: 'A real number', problem: 'A sodium valence electron feels a net charge of +1e from the core and is 180 pm from it. Find the attractive force, then the force if the distance doubled. (e = 1.602 × 10⁻¹⁹ C, k = 8.99 × 10⁹ N·m²/C²)', steps: [
+          { h: 'Convert the distance', html: '180 pm = 180 × 10⁻¹² m = ' + MG.g('1.80 × 10⁻¹⁰ m') + '.' },
+          { h: 'Substitute', html: 'F = ' + MG.k('8.99 × 10⁹') + ' × (1.602 × 10⁻¹⁹)(1.602 × 10⁻¹⁹) ÷ (1.80 × 10⁻¹⁰)²' },
+          { h: 'Calculate', html: 'F = ' + MG.f(MG.sci(MG.round(coul(1, 1, 180) / 1e-9, 3), -9) + ' N') + '.' },
+          { h: 'Double the distance', html: 'The force drops to one quarter: ' + MG.f(MG.sci(MG.round(coul(1, 1, 360) / 1e-9, 3), -9) + ' N') + '.', why: 'The distance is squared in the denominator: (2d)² = 4d².' }
+        ], answer: '7.12 × 10⁻⁹ N, then 1.78 × 10⁻⁹ N at double the distance.' },
+        { t: 'example', title: 'Which valence electron is held more tightly?', problem: 'Compare the valence electrons of sodium (Z = 11) and chlorine (Z = 17).', steps: [
+          { h: 'Core electrons', html: 'Both have 10 core electrons (2 + 8) in shells 1 and 2, and their valence electrons are in shell 3.' },
+          { h: 'Effective nuclear charge', html: 'Na: 11 − 10 = ' + MG.n('+1') + '. Cl: 17 − 10 = ' + MG.n('+7') + '.' },
+          { h: 'Conclusion', html: 'Same distance (same shell), but Cl\'s Z<sub>eff</sub> is far larger, so the attraction is much stronger and chlorine\'s valence electrons are held ' + MG.f('more tightly') + '.' }
+        ], answer: 'Chlorine (Z_eff about +7 versus +1).' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Coulomb\'s law explorer', desc: 'Change the nuclear charge felt, the electron\'s charge and the distance. The bar shows the attraction on a log scale compared with the starting case (charges 1 and 1 at 100 pm).',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' }); let q1 = 1, q2 = 1, r = 100;
+            const draw = () => {
+              const rel = q1 * q2 / Math.pow(r / 100, 2), b = SV.make(640, 190, { title: 'Attraction between a nucleus and an electron', desc: 'Distance and force bar' });
+              const nx = 70, ex = nx + 1.3 * r;
+              b.circle(nx, 50, 22, { fill: C.panel2, stroke: C.p, sw: 2 }); b.text(nx, 55, q1 + '+', { size: 14, weight: 700 });
+              b.circle(ex, 50, 9, { fill: C.e, stroke: 'none' }); b.text(ex, 30, (q2 > 1 ? q2 : '') + '−', { size: 13, weight: 700 });
+              b.line(ex - 12, 50, nx + 25, 50, { stroke: C.accent, sw: 2, arrow: 'end' });
+              b.line(nx, 92, ex, 92, { arrow: 'both', sw: 1.4 }); b.text((nx + ex) / 2, 110, 'r = ' + r + ' pm', { size: 13, fill: C.muted });
+              const frac = Math.max(0.02, Math.min(1, (Math.log10(rel) + 1.5) / 3.7));
+              b.rect(70, 128, 500, 20, { stroke: C.ink, sw: 1.5, rx: 4 }); b.rect(73, 131, 494 * frac, 14, { fill: C.accent, stroke: 'none', rx: 3 });
+              b.text(70, 172, 'weak', { anchor: 'start', size: 12, fill: C.muted }); b.text(570, 172, 'strong', { anchor: 'end', size: 12, fill: C.muted });
+              out.innerHTML = b.html();
+              info.innerHTML = '<p>F ∝ q₁q₂ / r² = (' + q1 + ' × ' + q2 + ') / (' + r + '/100)² = <b>' + MG.fmtText(rel, 3) + ' ×</b> the starting force.</p><p>Actual force: <b>' + MG.fmt(coul(q1, q2, r), 3) + ' N</b></p>' +
+                '<p>Try it: double the distance and the force becomes ' + MG.fmtText(rel / 4, 3) + ' ×. Double the nuclear charge and it becomes ' + MG.fmtText(rel * 2, 3) + ' ×.</p>';
+            };
+            root.appendChild(ctl.row(ctl.slider('Nuclear charge felt (+)', 1, 10, 1, 1, (v) => { q1 = v; draw(); }, (v) => '+' + v), ctl.slider('Electron charge (−)', 1, 3, 1, 1, (v) => { q2 = v; draw(); }, (v) => '−' + v), ctl.slider('Distance (pm)', 50, 400, 10, 100, (v) => { r = v; draw(); }, (v) => v + ' pm')));
+            root.appendChild(out); root.appendChild(info); draw();
+            root.__set = (a, c, d) => { q1 = a; q2 = c; r = d; const ins = root.querySelectorAll('input'); ins[0].value = a; ins[1].value = c; ins[2].value = d; draw(); };
+          },
+          states: [{ name: 'start', set(r) { r.__set(1, 1, 100); } }, { name: 'big charge close', set(r) { r.__set(10, 3, 50); } }, { name: 'far away', set(r) { r.__set(1, 1, 400); } }, { name: 'Cl-like', set(r) { r.__set(7, 1, 100); } }] },
+        { t: 'check', q: 'The distance between a nucleus and an electron triples and nothing else changes. The attraction becomes', choices: ['3 times larger', '1/3 as large', '1/9 as large', '9 times larger'], answer: 2, why: 'F ∝ 1/d². Tripling d makes d² nine times bigger, so the force is one ninth.' },
+        { t: 'check', q: 'Which best explains why a potassium valence electron is held less tightly than a sodium valence electron?', choices: ['Potassium has fewer protons', 'Potassium\'s valence electron is in a higher energy level, so it is farther from the nucleus and more shielded', 'Potassium has fewer electrons', 'Potassium has a smaller effective nuclear charge only because of its mass'], answer: 1, why: 'Same core charge felt (about +1), but K has one more shell: a larger distance and more shielding means a weaker attraction by Coulomb\'s law.', explain: ['K has more protons (19 versus 11).', null, 'K has more electrons.', 'Mass is not part of Coulomb\'s law.'] },
+        { t: 'check', q: 'What is the approximate effective nuclear charge felt by a valence electron of phosphorus (Z = 15)?', choices: ['+15', '+5', '+10', '+3'], answer: 1, why: 'P has 10 core electrons (2 + 8), so Z_eff ≈ 15 − 10 = +5.' },
+        { t: 'drill', title: 'Scale the force', make: (R) => { const m = R.pick([2, 3, 4]), s = R.pick([2, 3, 0.5]), ans = m / (s * s), txt = s === 0.5 ? 'cut to half' : 'multiplied by ' + s;
+          return { q: 'A nucleus and an electron attract with force F. One charge is multiplied by <b>' + m + '</b> and the distance between them is ' + txt + '. The new force is how many times F?', ans, tol: 0.02, hint: 'Multiply by the charge change and divide by the distance change squared.', show: 'F ∝ q₁q₂/d². New force = F × ' + m + ' ÷ (' + s + ')² = <b>' + MG.fmtText(ans, 3) + ' F</b>.' }; } },
+        { t: 'drill', title: 'Effective nuclear charge', make: (R) => { const z = R.int(11, 18), e = el(z), ans = z - 10;
+          return { q: 'Estimate the effective nuclear charge (protons − core electrons) felt by a valence electron of ' + e.name + ' (Z = ' + z + ').', ans, hint: 'The core electrons are the 10 electrons in shells 1 and 2.', show: z + ' − 10 = <b>+' + ans + '</b>.' }; } }
+      ] }
+    ]
+  };
+
+  /* =====================================================  TOPIC 6: atomic radius  ===================================================== */
+  const MAING = [1, 2, 13, 14, 15, 16, 17, 18];
+  function radiusTable() {
+    const x0 = 120, pitch = 74, y0 = 66, rp = 86, sc = 0.14, periods = [2, 3, 4, 5];
+    const b = SV.make(720, y0 + rp * 4 + 6, { title: 'Atomic radius across the table', desc: 'Circles drawn to scale for groups 1, 2 and 13 to 18 in periods 2 to 5' });
+    b.line(x0, 24, x0 + 8 * pitch - 10, 24, { stroke: C.accent, sw: 2.2, arrow: 'end' }); b.text(x0 + 4 * pitch - 5, 16, 'Radius decreases across a period', { size: 13, weight: 700, fill: C.accent });
+    b.line(14, y0 - 6, 14, y0 + rp * 4 - 4, { stroke: C.accent, sw: 2.2, arrow: 'end' }); b.text(36, y0 + rp * 2, 'Radius increases down a group', { size: 13, weight: 700, fill: C.accent, rot: -90 });
+    MAING.forEach((g, i) => b.text(x0 + pitch * (i + 0.5) - 5, 50, String(g), { size: 12, fill: C.muted }));
+    periods.forEach((p, r) => {
+      b.text(x0 - 10, y0 + r * rp + 38, 'Period ' + p, { anchor: 'end', size: 12, fill: C.muted });
+      MAING.forEach((g, i) => { const e = E.list.find((q) => q.period === p && q.group === g), cx = x0 + pitch * (i + 0.5) - 5, cy = y0 + r * rp + 38;
+        b.circle(cx, cy, e.radius * sc, { fill: C.g, op: 0.35, stroke: C.g, sw: 1.5 }); b.text(cx, y0 + r * rp + 80, e.sym, { size: 13, weight: 700 }); });
+    });
+    return b.html();
+  }
+  const RV = {
+    g1: ['Group 1 (alkali metals)', (e) => e.group === 1 && e.z > 1, 'sub'], g2: ['Group 2', (e) => e.group === 2], g13: ['Group 13', (e) => e.group === 13], g14: ['Group 14', (e) => e.group === 14],
+    g15: ['Group 15', (e) => e.group === 15], g16: ['Group 16', (e) => e.group === 16], g17: ['Group 17 (halogens)', (e) => e.group === 17], g18: ['Group 18 (noble gases)', (e) => e.group === 18],
+    p2: ['Period 2', (e) => e.period === 2], p3: ['Period 3', (e) => e.period === 3], p4: ['Period 4 (main-group elements only)', (e) => e.period === 4 && e.block !== 'd'], p5: ['Period 5 (main-group elements only)', (e) => e.period === 5 && e.block !== 'd']
+  };
+  function radiusSvg(key) {
+    const items = E.list.filter(RV[key][1]), isG = key[0] === 'g', mx = Math.max.apply(null, items.map((e) => e.radius)), ymax = Math.ceil(mx / 50) * 50;
+    const b = SV.make(680, 290, { title: 'Atomic radius of ' + RV[key][0], desc: 'Bar chart of atomic radius in picometers' });
+    bars(b, { x0: 84, y0: 24, w: 570, h: 210, ymax, ticks: Array.from({ length: ymax / 50 + 1 }, (_, i) => i * 50), yTitle: 'Atomic radius (pm)', titleX: 16,
+      items: items.map((e) => ({ v: e.radius, label: e.sym, sub: isG ? 'period ' + e.period : 'group ' + e.group, color: C.g })) });
+    return b.html();
+  }
+  const gpos = (e) => e.group;       // left to right order
+  function rankDrill(R) {
+    for (let tries = 0; tries < 60; tries++) {
+      const mode = R.pick(['group', 'period']), smallest = R.pick([false, true]); let pool;
+      if (mode === 'group') pool = E.list.filter((e) => e.group === R.pick([1, 2, 13, 14, 15, 16, 17]) && e.z > 1); else { const p = R.pick([2, 3, 4]); pool = E.list.filter((e) => e.period === p && e.block !== 'd'); }
+      pool = pool.filter((e, i, a) => a.findIndex((q) => q.group === pool[0].group && mode === 'group') >= 0 || true);
+      if (pool.length < 4) continue;
+      const pick = R.pickN(pool, 4), key = mode === 'group' ? (e) => e.period : (e) => -gpos(e), sorted = pick.slice().sort((a, c) => key(a) - key(c)), want = smallest ? sorted[0] : sorted[3];
+      const byData = pick.slice().sort((a, c) => a.radius - c.radius), dataEnd = smallest ? byData[0] : byData[3], second = smallest ? byData[1] : byData[2];
+      if (dataEnd !== want || dataEnd.radius === second.radius) continue;
+      const shuf = R.shuffle(pick);
+      return { q: 'Which of these has the <b>' + (smallest ? 'smallest' : 'largest') + '</b> atomic radius?', choices: shuf.map((e) => e.name + ' (' + e.sym + ')'), ans: shuf.indexOf(want), hint: mode === 'group' ? 'They are in the same group: radius grows down the group.' : 'They are in the same period: radius shrinks from left to right.',
+        show: (mode === 'group' ? 'Same group, so compare periods: more energy levels means a larger radius.' : 'Same period, so compare protons: more protons pull the valence electrons in, so the radius gets smaller to the right.') + ' Answer: <b>' + want.name + '</b> (' + pick.map((e) => e.sym + ' ' + e.radius + ' pm').join(', ') + ').' };
+    }
+    return { q: 'Which is larger, sodium or potassium?', choices: ['Na', 'K'], ans: 1, show: 'K is below Na in group 1.' };
+  }
+
+  const T6 = {
+    id: 'u3-radius', title: 'Atomic radius', summary: 'Trends, the Coulomb\'s law explanations, ranking elements, and common ranking mistakes.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: '<b>Atomic radius</b> is half the distance between the nuclei of two neighboring atoms of an element; in other words, how big the atom is. It is measured in picometers (pm; 1 pm = 10⁻¹² m).' },
+        { t: 'key', title: 'Key ideas: atomic radius trends', items: [
+          '<b>Down a group the radius increases.</b> Each step down adds an energy level, so the valence electrons are farther from the nucleus and are shielded by more core electrons. By Coulomb\'s law (F ∝ 1/d²) the attraction is weaker, so the atom is larger.',
+          '<b>Across a period (left to right) the radius decreases.</b> The valence electrons stay in the same shell with about the same shielding, but the number of protons increases. The higher effective nuclear charge pulls the electrons in closer.',
+          'Smallest atoms are at the <b>upper right</b> (He, Ne, F); the largest are at the <b>lower left</b> (Cs, Fr).',
+          'The values in the guide are approximate. Rank by <b>position on the table</b>, not by tiny differences in numbers.'
+        ] },
+        { t: 'diagram', id: 'u3-radius-table', caption: 'Atomic radii drawn to scale for the main-group elements of periods 2 to 5. Compare any circle with the one above it (bigger below) and to its right (smaller).', svg: radiusTable },
+        { t: 'warn', title: 'Common ranking mistakes', items: [
+          'Reading the question backwards: "smallest to largest" starts with the <b>smallest</b>.',
+          'Saying that more electrons makes the atom bigger across a period. Across a period electrons are added to the <b>same shell</b>, while the extra protons pull harder.',
+          'Forgetting that <b>energy levels beat everything</b> within a group: more shells means a larger atom.',
+          'Explaining without Coulomb\'s law. Always mention protons, distance and attraction.'
+        ] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Rank a mixed set', problem: 'Rank K, Mg, Ca and Be from smallest to largest atomic radius and justify the order.', steps: [
+          { h: 'Locate each element', html: 'Be (period 2, group 2), Mg (period 3, group 2), Ca (period 4, group 2), K (period 4, group 1).' },
+          { h: 'Group 2 first', html: 'Be, Mg and Ca are in the same group: radius grows down, so ' + MG.n('Be < Mg < Ca') + '.' },
+          { h: 'Place K', html: 'K and Ca are both in period 4. K is to the left (fewer protons, 19 versus 20), so K is larger: ' + MG.n('Ca < K') + '.' },
+          { h: 'Combine', html: MG.f('Be < Mg < Ca < K') + '.' },
+          { h: 'Justify', html: 'Down group 2 each element has one more energy level, so the valence electrons are farther from the nucleus and more shielded; the Coulomb attraction is weaker and the atom is larger. K has one fewer proton than Ca in the same shell, so a weaker pull and a larger radius.' }
+        ], answer: 'Be < Mg < Ca < K (105, 150, 180, 220 pm).' },
+        { t: 'example', title: 'Rank across and down', problem: 'Rank P, N and F from smallest to largest atomic radius.', steps: [
+          { h: 'Find the positions', html: 'N and F are in period 2; P is in period 3 (below N, same group 15).' },
+          { h: 'Same period', html: 'F (group 17, 9 protons) pulls harder than N (group 15, 7 protons): ' + MG.n('F < N') + '.' },
+          { h: 'Same group', html: 'P is below N: P has a third energy level, so ' + MG.n('N < P') + '.' },
+          { h: 'Answer', html: MG.f('F < N < P') + '.' }
+        ], answer: 'F < N < P (50, 65, 100 pm).' },
+        { t: 'example', title: 'Full justification across a period', problem: 'Rank Sn, Rb, In and Sr from smallest to largest atomic radius and explain.', steps: [
+          { h: 'All in period 5', html: 'Same number of energy levels (5). Order them left to right: Rb (group 1), Sr (2), In (13), Sn (14).' },
+          { h: 'Radius shrinks to the right', html: 'The protons increase: Rb 37, Sr 38, In 49, Sn 50. Rank: ' + MG.f('Sn < In < Sr < Rb') + '.' },
+          { h: 'Reasoning', html: 'The valence electrons are all in shell 5 with similar shielding, but nuclear charge increases left to right, so the effective nuclear charge and the attraction (Coulomb\'s law) increase and pull the electrons closer. Sn has the greatest pull and the smallest radius.' }
+        ], answer: 'Sn < In < Sr < Rb.' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Radius trend explorer', desc: 'Choose a group or a period and see the radii of its elements. In a period the bars fall from left to right; in a group they rise going down.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' });
+            const draw = (k) => { out.innerHTML = radiusSvg(k); const isG = k[0] === 'g';
+              info.innerHTML = '<p><b>' + RV[k][0] + ':</b> ' + (isG ? 'radius <b>increases down the group</b>: each element has one more energy level, so the valence electrons are farther away and more shielded.' : 'radius <b>decreases left to right</b>: more protons in the same shell increase the effective nuclear charge.') + '</p><p>Some neighbors have the same rounded value in the table (for example P, S and Cl); they still follow the trend overall.</p>'; };
+            root.appendChild(ctl.row(ctl.select('Group or period', Object.keys(RV).map((k) => ({ v: k, t: RV[k][0] })), 'g1', (v) => draw(v))));
+            root.appendChild(out); root.appendChild(info); draw('g1');
+          },
+          states: [{ name: 'group 1', set(r) { setSel(r, 'g1'); } }, { name: 'period 2', set(r) { setSel(r, 'p2'); } }, { name: 'period 3', set(r) { setSel(r, 'p3'); } }, { name: 'group 18', set(r) { setSel(r, 'g18'); } }, { name: 'period 4', set(r) { setSel(r, 'p4'); } }, { name: 'group 16', set(r) { setSel(r, 'g16'); } }] },
+        { t: 'check', q: 'Which list is in order from <b>smallest to largest</b> atomic radius?', choices: ['Cs < Rb < K < Na', 'Cl < S < P < Si', 'Na < Mg < Al < Si', 'Li < Be < B < C'], answer: 1, why: 'Across period 3 the radius decreases left to right, so going from Cl (right) to Si (left) is smallest to largest. The other lists are in the wrong direction.', explain: ['That is largest to smallest.', null, 'That is largest to smallest.', 'That is largest to smallest.'] },
+        { t: 'check', q: 'Why is the atomic radius of fluorine smaller than that of lithium?', choices: ['Fluorine has more energy levels', 'Fluorine has more protons pulling on electrons in the same energy level', 'Fluorine has fewer electrons', 'Fluorine has a lower mass'], answer: 1, why: 'Both have valence electrons in shell 2. Fluorine\'s nucleus has 9 protons versus 3, so a higher effective nuclear charge pulls them in.' },
+        { t: 'check', q: 'Which has the larger atomic radius, calcium or strontium, and why?', choices: ['Ca, because it has more protons', 'Sr, because its valence electrons are in a higher energy level, farther from the nucleus', 'Ca, because it is higher in the group', 'They are the same because both are in group 2'], answer: 1, why: 'Sr is in period 5 and Ca in period 4. The extra energy level puts the valence electrons farther away and adds shielding, weakening the attraction.' },
+        { t: 'drill', title: 'Pick the extreme', make: rankDrill }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2,T3,T4,T5,T6];
 
   MG.registerUnit({
     id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',

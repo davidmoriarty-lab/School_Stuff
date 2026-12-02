@@ -663,7 +663,7 @@
   /* =====================================================  TOPIC 6: atomic radius  ===================================================== */
   const MAING = [1, 2, 13, 14, 15, 16, 17, 18];
   function radiusTable() {
-    const x0 = 120, pitch = 74, y0 = 66, rp = 86, sc = 0.14, periods = [2, 3, 4, 5];
+    const x0 = 120, pitch = 74, y0 = 66, rp = 96, sc = 0.13, periods = [2, 3, 4, 5];
     const b = SV.make(720, y0 + rp * 4 + 6, { title: 'Atomic radius across the table', desc: 'Circles drawn to scale for groups 1, 2 and 13 to 18 in periods 2 to 5' });
     b.line(x0, 24, x0 + 8 * pitch - 10, 24, { stroke: C.accent, sw: 2.2, arrow: 'end' }); b.text(x0 + 4 * pitch - 5, 16, 'Radius decreases across a period', { size: 13, weight: 700, fill: C.accent });
     b.line(14, y0 - 6, 14, y0 + rp * 4 - 4, { stroke: C.accent, sw: 2.2, arrow: 'end' }); b.text(36, y0 + rp * 2, 'Radius increases down a group', { size: 13, weight: 700, fill: C.accent, rot: -90 });
@@ -671,7 +671,7 @@
     periods.forEach((p, r) => {
       b.text(x0 - 10, y0 + r * rp + 38, 'Period ' + p, { anchor: 'end', size: 12, fill: C.muted });
       MAING.forEach((g, i) => { const e = E.list.find((q) => q.period === p && q.group === g), cx = x0 + pitch * (i + 0.5) - 5, cy = y0 + r * rp + 38;
-        b.circle(cx, cy, e.radius * sc, { fill: C.g, op: 0.35, stroke: C.g, sw: 1.5 }); b.text(cx, y0 + r * rp + 80, e.sym, { size: 13, weight: 700 }); });
+        b.circle(cx, cy, e.radius * sc, { fill: C.g, op: 0.35, stroke: C.g, sw: 1.5 }); b.text(cx, y0 + r * rp + 90, e.sym, { size: 13, weight: 700 }); });
     });
     return b.html();
   }

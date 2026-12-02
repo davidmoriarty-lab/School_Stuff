@@ -159,7 +159,7 @@
   }
 
   function dgSymbol() {
-    const W = 680, H = 306, b = SV.make(W, H, { title: 'Parts of a nuclear symbol', desc: 'Mass number above atomic number to the left of the element symbol, charge at upper right' });
+    const W = 680, H = 314, b = SV.make(W, H, { title: 'Parts of a nuclear symbol', desc: 'Mass number above atomic number to the left of the element symbol, charge at upper right' });
     const sx = 340, sy = 168, symW = tw('Mg', 72, 700);
     b.text(sx, sy, 'Mg', { size: 72, weight: 700 });
     const lx = sx - symW / 2 - 8, rx = sx + symW / 2 + 8;
@@ -174,7 +174,7 @@
     b.line(W - 130, 62, rx + tw('2+', 32, 700) + 8, 106, { stroke: C.n, sw: 1.8, arrow: 'end' });
     b.text(W - 24, 232, 'element symbol', { size: 14, anchor: 'end', weight: 700 }); b.text(W - 24, 250, 'tells you the element', { size: 13, anchor: 'end' });
     b.line(W - 130, 214, rx + 6, 176, { stroke: C.ink, sw: 1.8, arrow: 'end' });
-    b.text(sx, 284, 'neutrons = A − Z = 24 − 12 = 12      electrons = Z − charge = 12 − 2 = 10', { size: 13.5, weight: 600 });
+    b.text(sx, 280, 'neutrons = A − Z = 24 − 12 = 12', { size: 13.5, weight: 600 }); b.text(sx, 299, 'electrons = Z − charge = 12 − 2 = 10', { size: 13.5, weight: 600 });
     return b.html();
   }
 

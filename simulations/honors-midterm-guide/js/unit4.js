@@ -185,7 +185,7 @@
     });
   }
   function shapesSvg() {
-    const bd = SV.make(690, 470, { title: 'The six basic VSEPR shapes', desc: 'Linear, trigonal planar, bent, tetrahedral, trigonal pyramidal and bent molecules with bond angles' });
+    const bd = SV.make(690, 484, { title: 'The six basic VSEPR shapes', desc: 'Linear, trigonal planar, bent, tetrahedral, trigonal pyramidal and bent molecules with bond angles' });
     const P = [
       ['linear', 'CO_{2}', 'C', ['O', 'O'], 'Linear · 180°', '2 bonded groups, 0 lone pairs'],
       ['trigplanar', 'BF_{3}', 'B', ['F', 'F', 'F'], 'Trigonal planar · 120°', '3 bonded groups, 0 lone pairs'],
@@ -195,13 +195,13 @@
       ['bent4', 'H_{2}O', 'O', ['H', 'H'], 'Bent · 104.5°', '2 bonds + 2 lone pairs']
     ];
     P.forEach((p, i) => {
-      const cx = 115 + (i % 3) * 230, y0 = Math.floor(i / 3) * 218;
+      const cx = 115 + (i % 3) * 230, y0 = Math.floor(i / 3) * 224;
       bd.text(cx, y0 + 22, p[1] + ': ' + p[4].split(' · ')[0], { size: 15, weight: 700 });
-      shapeFig(bd, cx, y0 + 110, p[0], p[2], p[3]);
-      bd.text(cx, y0 + 191, p[4].split(' · ')[1], { size: 14, weight: 700, fill: C.accent });
-      bd.text(cx, y0 + 209, p[5], { size: 12.5, fill: C.muted });
+      shapeFig(bd, cx, y0 + 100, p[0], p[2], p[3]);
+      bd.text(cx, y0 + 206, p[4].split(' · ')[1], { size: 14, weight: 700, fill: C.accent });
+      bd.text(cx, y0 + 224, p[5], { size: 12.5, fill: C.muted });
     });
-    bd.text(345, 460, 'Orange dots = lone pairs. Solid wedge = bond toward you. Dashed bond = away from you.', { size: 12.5, fill: C.muted });
+    bd.text(345, 476, 'Orange dots = lone pairs. Solid wedge = bond toward you. Dashed bond = away from you.', { size: 12.5, fill: C.muted });
     return bd.html();
   }
 
@@ -292,7 +292,7 @@
     const bd = SV.make(640, 150, { title: 'Electronegativity difference scale', desc: 'Below 0.4 nonpolar covalent, 0.4 to 1.7 polar covalent, above 1.7 ionic' });
     const x0 = 50, sc = 540 / 3.4, y = 62, hgt = 38, X = (v) => x0 + v * sc;
     [[0, 0.4, C.f, 'Nonpolar\ncovalent'], [0.4, 1.7, C.g, 'Polar covalent'], [1.7, 3.4, C.k, 'Ionic (metal + nonmetal)']].forEach((z) => {
-      bd.rect(X(z[0]), y, (z[1] - z[0]) * sc, hgt, { fill: z[2], op: 0.28, stroke: 'none', sw: 0 });
+      bd.rect(X(z[0]) + 1, y, (z[1] - z[0]) * sc - 2, hgt, { fill: z[2], op: 0.28, stroke: 'none', sw: 0 });
       z[3].split('\n').forEach((l, i, arr) => bd.text((X(z[0]) + X(z[1])) / 2, y + hgt / 2 + 4.5 - (arr.length - 1) * 7 + i * 14, l, { size: 12.5, weight: 700 }));
     });
     [0, 0.4, 1.7, 3.4].forEach((v) => bd.text(X(v), y + hgt + 20, String(v), { size: 12.5, fill: C.muted }));

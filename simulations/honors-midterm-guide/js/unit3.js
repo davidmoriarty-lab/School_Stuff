@@ -1,1 +1,395 @@
-/* unit3.js: placeholder until the unit content is written */
+/* unit3.js: Unit 3, Electrons and the Periodic Table. Bohr models, electron configurations, orbital diagrams, ions,
+ * Coulomb's law, and the periodic trends (radius, ionization energy, ionic radius, electronegativity). */
+(function () {
+  'use strict';
+  const E = MGE, C = SV.C, tw = SV.tw, sup = E.sup;
+  const el = (z) => E.byZ[z];
+  const chTxt = (c) => (Math.abs(c) > 1 ? Math.abs(c) : '') + (c > 0 ? '+' : '−');
+  const ionSv = (s, c) => (c ? s + '^{' + chTxt(c) + '}' : s);       // markup for SV text
+  const ionH = (s, c) => (c ? s + '<sup>' + chTxt(c) + '</sup>' : s); // html
+  const cfg = (s) => '<span style="white-space:nowrap">' + s + '</span>';
+  const nf = (x) => Math.round(x).toLocaleString('en-US');
+  const setSel = (root, v, idx) => { const s = root.querySelectorAll('select')[idx || 0]; s.value = v; s.dispatchEvent(new Event('change')); };
+  const NOBLE = { 2: 'He', 10: 'Ne', 18: 'Ar', 36: 'Kr', 54: 'Xe' };
+  const trimShells = (z, ch) => { const s = E.shells(z, ch).slice(); while (s.length && !s[s.length - 1]) s.pop(); return s; };
+  const lastShell = (z, ch) => { const s = trimShells(z, ch); return s[s.length - 1]; };
+  const svg = (b) => '<div class="dg">' + b.html() + '</div>';
+
+  /* ---------- Bohr model: nucleus, rings, electrons (dots sit on the rings, so they are grouped on purpose) ---------- */
+  function bohr(b, cx, cy, z, o) {
+    o = o || {}; const ch = o.charge || 0, sh = trimShells(z, ch);
+    const lab = o.label !== undefined ? o.label : z + '+', fs = o.fs || 12;
+    const r0 = Math.max(o.r0 || 13, tw(lab, fs, 700) / 2 + 6), r1 = o.r1 || r0 + 12, step = o.step || 18, dr = o.dr || 3.2;
+    const radii = sh.map((_, i) => r1 + i * step);
+    b.circle(cx, cy, r0, { fill: C.panel2, stroke: C.p, sw: 2 });
+    b.text(cx, cy + fs * 0.36, lab, { size: fs, weight: 700 });
+    if (o.ghost) b.circle(cx, cy, r1 + sh.length * step, { stroke: C.muted, sw: 1.2, dash: '4 3' });
+    radii.forEach((r) => b.circle(cx, cy, r, { stroke: C.muted, sw: 1.3 }));
+    b.group(() => {
+      sh.forEach((cnt, i) => {
+        for (let j = 0; j < cnt; j++) {
+          const a = -Math.PI / 2 + (j + (i % 2 ? 0.5 : 0)) * 2 * Math.PI / cnt;
+          b.circle(cx + radii[i] * Math.cos(a), cy + radii[i] * Math.sin(a), dr, { fill: i === sh.length - 1 && !o.plain ? C.k : C.e, stroke: 'none' });
+        }
+      });
+    }, { ok: 'shape' });
+    return { sh, rmax: (sh.length ? radii[sh.length - 1] : r0) + dr, rghost: r1 + sh.length * step };
+  }
+
+  /* ---------- orbital diagram rows: a subshell is one outlined rectangle split into boxes ---------- */
+  // state: 0 empty, 1 up, 2 up+down, 'd' down only, 'uu' two up (a mistake)
+  function orbRow(b, x, y, label, boxes, o) {
+    o = o || {}; const bw = o.bw || 30, bh = o.bh || 30, nb = boxes.length;
+    b.rect(x, y, bw * nb, bh, { stroke: C.ink, sw: 1.5 });
+    for (let i = 1; i < nb; i++) b.line(x + i * bw, y, x + i * bw, y + bh, { stroke: C.ink, sw: 1.5 });
+    boxes.forEach((s, i) => {
+      const cx = x + i * bw + bw / 2, up = (xx) => b.line(xx, y + bh - 5, xx, y + 5, { stroke: C.g, sw: 1.7, arrow: 'end' }), dn = (xx) => b.line(xx, y + 5, xx, y + bh - 5, { stroke: C.n, sw: 1.7, arrow: 'end' });
+      if (s === 1) up(cx); else if (s === 2) { up(cx - 6); dn(cx + 6); } else if (s === 'd') dn(cx); else if (s === 'uu') { up(cx - 6); up(cx + 6); }
+    });
+    if (label) b.text(x + bw * nb / 2, y + bh + 17, label, { size: 13, weight: 600 });
+    return bw * nb;
+  }
+  const fillOrder = (orbs) => orbs.slice().sort((a, c) => (a.n + a.l) - (c.n + c.l) || a.n - c.n);
+  function orbSvg(z, ch, o) {
+    o = o || {}; const orbs = fillOrder(E.orbitals(z, ch || 0)), gap = o.gap || 12, bw = o.bw || 30;
+    const total = orbs.reduce((t, ob) => t + ob.boxes.length * bw, 0) + gap * (orbs.length - 1);
+    const W = o.w || Math.max(360, total + 40), b = SV.make(W, o.h || 84, { title: 'Orbital diagram of ' + el(z).name, desc: 'Boxes and arrows for each subshell, in filling order' });
+    let x = (W - total) / 2;
+    orbs.forEach((ob) => { x += orbRow(b, x, 16, ob.label + '^{' + ob.e + '}', ob.boxes, { bw }) + gap; });
+    return b.html();
+  }
+
+  /* ---------- bar chart used by several diagrams and widgets ---------- */
+  function bars(b, o) {
+    const x0 = o.x0, y0 = o.y0, w = o.w, h = o.h, fs = o.fs || 12, items = o.items, pitch = w / items.length;
+    b.line(x0, y0, x0, y0 + h, { sw: 1.5 }); b.line(x0, y0 + h, x0 + w, y0 + h, { sw: 1.5 });
+    const yf = o.yf || ((v) => v / o.ymax);
+    (o.ticks || []).forEach((t, i) => {
+      const yy = y0 + h - h * yf(t); b.text(x0 - 9, yy + 4, o.tf ? o.tf(t) : String(t), { anchor: 'end', size: fs, fill: C.muted });
+      if (yy < y0 + h - 1) b.line(x0 - 4, yy, x0, yy, { sw: 1 });
+    });
+    if (o.yTitle) b.text(o.titleX || x0 - 58, y0 + h / 2, o.yTitle, { size: 13, fill: C.muted, rot: -90 });
+    b.group(() => {
+      items.forEach((it, i) => { const bh = Math.max(1.5, h * yf(it.v)), bw = pitch * (o.bwf || 0.62); b.rect(x0 + pitch * (i + 0.5) - bw / 2, y0 + h - bh, bw, bh, { fill: it.color || C.g, stroke: 'none' }); });
+    }, { ok: 'shape' });
+    items.forEach((it, i) => {
+      const cx = x0 + pitch * (i + 0.5), bh = Math.max(1.5, h * yf(it.v));
+      b.text(cx, y0 + h - bh - 6, it.vl !== undefined ? it.vl : (o.fv ? o.fv(it.v) : String(it.v)), { size: fs, weight: 600 });
+      b.text(cx, y0 + h + 17, it.label, { size: fs + (o.lfs || 0), weight: 600 });
+      if (it.sub) b.text(cx, y0 + h + 34, it.sub, { size: fs, fill: C.muted });
+    });
+    return pitch;
+  }
+
+  /* ---------- successive ionization energies, kJ/mol (IE1 matches the table in MGE) ---------- */
+  const SIE = {
+    H: [1312], He: [2372, 5250], Li: [520, 7298, 11815], Be: [900, 1757, 14849, 21007], B: [801, 2427, 3660, 25026, 32827],
+    C: [1086, 2353, 4621, 6223, 37831, 47277], N: [1402, 2856, 4578, 7475, 9445, 53267, 64360], O: [1314, 3388, 5301, 7469, 10990, 13327, 71330, 84078],
+    F: [1681, 3374, 6050, 8408, 11023, 15164, 17868, 92038, 106434], Ne: [2081, 3952, 6122, 9371, 12177, 15238, 19999, 23069, 115380, 131432],
+    Na: [496, 4562, 6910, 9544, 13353, 16610, 20114], Mg: [738, 1451, 7733, 10543, 13630, 17995], Al: [578, 1817, 2745, 11577, 14842, 18379, 23326],
+    Si: [787, 1577, 3232, 4356, 16091, 19805, 23780], P: [1012, 1907, 2914, 4964, 6274, 21267, 25431, 29872],
+    S: [1000, 2252, 3357, 4556, 7004, 8496, 27107, 31719, 36621], Cl: [1251, 2298, 3822, 5159, 6542, 9362, 11018, 33604, 38600, 43961],
+    Ar: [1521, 2666, 3931, 5771, 7238, 8781, 11995, 13842, 40760, 46186], K: [419, 3052, 4420, 5877, 7975], Ca: [590, 1145, 4912, 6491, 8153, 10496]
+  };
+  /* bar graph of successive ionization energies; jump line after the valence electrons */
+  function sieSvg(sym, scale, o) {
+    o = o || {}; const e = E.bySym[sym], data = SIE[sym], v = E.valence(e.z), nShow = Math.min(data.length, Math.min(v + 3, 11));
+    const W = 680, x0 = 84, y0 = 50, w = 570, h = 190, b = SV.make(W, y0 + h + 66, { title: 'Successive ionization energies of ' + e.name, desc: 'Bar graph with a large jump after the valence electrons are removed' });
+    const vals = data.slice(0, nShow), log = scale === 'log';
+    const items = vals.map((val, i) => ({ v: val, label: 'IE_{' + (i + 1) + '}', color: i < v ? C.k : C.g, vl: nf(val) }));
+    let cfgBars;
+    if (log) {
+      cfgBars = { ticks: [100, 1000, 10000, 100000], tf: (t) => nf(t), yf: (val) => (Math.log10(val) - 2) / (Math.log10(Math.pow(10, 5.4)) - 2) };
+    } else {
+      const mx = Math.max.apply(null, vals), step = [500, 1000, 2000, 5000, 10000, 20000, 50000].find((s) => mx / s <= 5), ymax = Math.ceil(mx * 1.06 / step) * step;
+      cfgBars = { ymax, ticks: Array.from({ length: ymax / step + 1 }, (_, i) => i * step), tf: (t) => nf(t) };
+    }
+    const pitch = bars(b, Object.assign({ x0, y0, w, h, items, fs: 12, yTitle: 'Energy (kJ/mol)', titleX: 14 }, cfgBars));
+    if (v < nShow) {
+      const lx = x0 + pitch * v, tx = Math.min(Math.max(lx, x0 + 135), x0 + w - 135);
+      b.line(lx, y0 - 12, lx, y0 + h, { stroke: C.bad, sw: 1.6, dash: '5 4' });
+      b.text(tx, y0 - 22, 'big jump after IE_{' + v + '}: ' + v + ' valence electron' + (v > 1 ? 's' : ''), { size: 13, weight: 700, fill: C.bad });
+    }
+    const ly = y0 + h + 56;
+    b.rect(x0, ly - 11, 12, 12, { fill: C.k, stroke: 'none' }); b.text(x0 + 18, ly, 'valence electrons removed', { anchor: 'start', size: 12 });
+    b.rect(x0 + 200, ly - 11, 12, 12, { fill: C.g, stroke: 'none' }); b.text(x0 + 218, ly, 'core electrons removed' + (log ? '  (log scale)' : ''), { anchor: 'start', size: 12 });
+    return b.html();
+  }
+
+  /* =====================================================  TOPIC 1: Bohr model  ===================================================== */
+  function bohrFamily() {
+    const zs = [3, 7, 10, 12, 17], b = SV.make(700, 232, { title: 'Bohr models of five elements', desc: 'Lithium, nitrogen, neon, magnesium and chlorine drawn with shells and electrons' });
+    zs.forEach((z, i) => {
+      const cx = 70 + i * 140, cy = 82, o = bohr(b, cx, cy, z, { r1: 26, step: 18 }), e = el(z);
+      b.text(cx, cy + 78, e.name + ' (' + e.sym + ')', { size: 14, weight: 700 });
+      b.text(cx, cy + 97, trimShells(z).join(', ') + '  →  ' + lastShell(z) + ' valence', { size: 12, fill: C.muted });
+    });
+    b.circle(210, 214, 3.4, { fill: C.e, stroke: 'none' }); b.text(220, 218, 'inner-shell electron', { anchor: 'start', size: 12 });
+    b.circle(380, 214, 3.4, { fill: C.k, stroke: 'none' }); b.text(390, 218, 'valence electron (outer shell)', { anchor: 'start', size: 12 });
+    return b.html();
+  }
+  function levelPanel(b, x, kind) {
+    const ys = { 1: 262, 2: 188, 3: 134, 4: 102 }, x1 = x + 70, x2 = x + 290, gx = x + 175;
+    [1, 2, 3, 4].forEach((n) => {
+      b.text(x1 - 8, ys[n] + 4, 'n = ' + n, { anchor: 'end', size: 13, weight: 600 });
+      b.line(x1, ys[n], gx - 7, ys[n], { sw: 2.2 }); b.line(gx + 7, ys[n], x2, ys[n], { sw: 2.2 });
+    });
+    if (kind === 'abs') {
+      b.line(gx, ys[1] - 3, gx, ys[3] + 3, { stroke: C.k, sw: 2, arrow: 'end' });
+      b.text(gx + 14, 232, 'absorbs', { anchor: 'start', size: 13, fill: C.k, weight: 700 }); b.text(gx + 14, 248, 'energy', { anchor: 'start', size: 13, fill: C.k, weight: 700 });
+    } else {
+      b.line(gx, ys[3] + 3, gx, ys[2] - 3, { stroke: C.e, sw: 2, arrow: 'end' });
+      const wy = (ys[2] + ys[3]) / 2; let d = 'M ' + (gx + 22) + ' ' + wy;
+      for (let i = 0; i < 5; i++) d += ' q 5 -9 10 0 t 10 0';
+      b.path(d, { stroke: C.accent, sw: 2.2 });
+      b.text(gx + 22 + 100 + 6, wy + 5, 'photon', { anchor: 'start', size: 13, fill: C.accent, weight: 700 });
+    }
+  }
+  function energyLevels() {
+    const b = SV.make(720, 296, { title: 'Energy levels, absorption and emission', desc: 'An electron absorbing energy jumps up; falling back down it emits a photon' });
+    b.line(22, 270, 22, 70, { sw: 2, arrow: 'end' }); b.text(40, 170, 'Energy', { size: 13, weight: 700, rot: -90, fill: C.muted });
+    levelPanel(b, 24, 'abs'); levelPanel(b, 372, 'em');
+    b.text(190, 42, 'Absorption: electron jumps up', { size: 14, weight: 700 }); b.text(540, 42, 'Emission: electron falls down', { size: 14, weight: 700 });
+    return b.html();
+  }
+
+  const T1 = {
+    id: 'u3-bohr', title: 'Bohr model and energy levels', summary: 'Shells, 2-8-8-2 filling, valence electrons, and light from falling electrons.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: 'In the <b>Bohr model</b> an atom is a tiny <b>nucleus</b> (protons and neutrons) surrounded by electrons that travel in circular paths called <b>shells</b> or <b>energy levels</b>. Each shell is numbered <b>n = 1, 2, 3 …</b> starting from the one closest to the nucleus. An electron in a shell has one fixed amount of energy (Bohr called this <i>quantized</i>), and the farther the shell is from the nucleus, the more energy the electron has.' },
+        { t: 'vocab', items: [
+          { term: 'Shell (energy level)', def: 'A region around the nucleus where electrons of one energy are found. Numbered n = 1, 2, 3 … outward.' },
+          { term: 'Valence electrons', def: 'Electrons in the <b>outermost occupied shell</b>. They are the ones used in bonding.' },
+          { term: 'Core electrons', def: 'All the electrons in the inner shells (not valence).' },
+          { term: 'Ground state', def: 'The lowest-energy arrangement: every electron is in the lowest shell available.' }
+        ] },
+        { t: 'key', title: 'Key ideas: the Bohr model', items: [
+          'Shell n holds at most <b>2n²</b> electrons: shell 1 holds <b>2</b>, shell 2 holds <b>8</b>, shell 3 holds <b>18</b>, shell 4 holds 32.',
+          'Electrons fill the <b>lowest shell first</b>. For the first 20 elements the pattern is <b>2, 8, 8, 2</b> (the third shell takes 8 and then the fourth shell starts with K and Ca).',
+          'Number of occupied shells = <b>period number</b>.',
+          'Valence electrons: group 1 has 1, group 2 has 2, and groups 13 to 18 have (group − 10). Helium has 2.',
+          'In the nucleus label write the <b>number of protons</b> (the atomic number), for example <b>11+</b> for sodium.'
+        ] },
+        { t: 'diagram', id: 'u3-bohr-family', caption: 'Five Bohr models. Blue dots are inner-shell electrons; amber dots are valence electrons. The shell counts under each name are written smallest shell first.', svg: bohrFamily },
+        { t: 'h', html: 'How to draw a Bohr model (5 steps)' },
+        { t: 'p', html: '<ol><li>Find the <b>atomic number</b> Z. A neutral atom has Z protons and Z electrons.</li><li>Draw the nucleus and write <b>Z+</b> (the proton count) inside it.</li><li>Distribute the electrons: <b>2</b> in shell 1, then up to <b>8</b> in shell 2, then up to <b>8</b> in shell 3 (for Z up to 20), and so on.</li><li>Draw one <b>ring per occupied shell</b>, evenly spaced, and place the electrons on the rings as dots.</li><li>Check: the dots add up to Z, and the number of rings equals the period.</li></ol>' },
+        { t: 'warn', items: [
+          'Do not draw more than <b>2</b> electrons in the first shell or more than <b>8</b> in the second.',
+          'The nucleus label is the <b>proton count</b>, not the mass number.',
+          'For elements after calcium (Sc to Kr) the third shell grows to 18, so Bohr models of those atoms use the shell counts from the electron configuration. The widget at the end of this topic does this for you.'
+        ] }
+      ] },
+      { title: 'Energy levels and light', blocks: [
+        { t: 'p', html: 'Electrons cannot sit <i>between</i> shells. An electron can only be in one of the allowed energy levels, like standing on a step of a staircase and never in between steps. The steps are <b>not evenly spaced</b>: they get closer together as n increases.' },
+        { t: 'diagram', id: 'u3-levels', caption: 'Left: an electron absorbs exactly the energy difference between two levels and jumps up (an excited state). Right: it falls back down and releases that same energy as a photon of light.', svg: energyLevels },
+        { t: 'key', title: 'Key ideas: energy levels and light', items: [
+          '<b>Ground state</b>: all electrons as low as possible. <b>Excited state</b>: at least one electron has jumped up to a higher level after absorbing energy.',
+          'When an excited electron <b>falls to a lower level</b> it gives off the energy difference as a <b>photon</b> (light).',
+          'A bigger drop gives a <b>higher-energy</b> photon, which means a <b>shorter wavelength</b> (for example, violet light carries more energy than red).',
+          'Each element has its own set of levels, so each element gives off its own colors. This is why flame tests and emission spectra identify elements.'
+        ] },
+        { t: 'warn', items: [
+          'Absorption goes <b>up</b> and needs energy in. Emission goes <b>down</b> and gives energy out. Students often swap them.',
+          'The electron does <b>not</b> slide gradually. It jumps from one allowed level to another.'
+        ] },
+        { t: 'check', q: 'An electron in a hydrogen atom falls from n = 4 to n = 2. What happens?', choices: ['A photon is emitted and its energy equals the energy difference between the two levels', 'A photon is absorbed and the electron gains energy', 'The electron leaves the atom', 'Energy is emitted, but any amount of energy is possible'], answer: 0,
+          why: 'Falling to a lower level releases the energy difference as one photon. Only certain energies are possible because the levels are quantized.', explain: [null, 'Absorbing a photon makes an electron go <i>up</i>.', 'Leaving the atom is ionization, which needs energy in.', 'The released energy is exactly the gap between the two allowed levels.'] },
+        { t: 'check', q: 'Which transition releases the <b>most</b> energy?', choices: ['n = 2 to n = 1', 'n = 3 to n = 2', 'n = 4 to n = 3', 'n = 5 to n = 4'], answer: 0,
+          why: 'The levels get closer together farther from the nucleus, so the gap between n = 2 and n = 1 is the biggest of these.' }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Draw a Bohr model of phosphorus', problem: 'Describe the Bohr model of a neutral phosphorus atom (P, atomic number 15).', steps: [
+          { h: 'Protons and electrons', html: 'Z = ' + MG.g('15') + ', so the nucleus is labeled <b>15+</b> and the atom has ' + MG.n('15 electrons') + '.' },
+          { h: 'Fill shells in order', html: 'Shell 1: 2. Shell 2: 8. That uses 10, leaving 15 − 10 = 5 for shell 3.', why: 'Shell 3 can hold more than 5, so nothing spills into shell 4.' },
+          { h: 'Check', html: '2 + 8 + 5 = 15. Three rings, so P is in period 3. The outer shell has 5 electrons, so it has ' + MG.f('5 valence electrons') + ' (group 15, 15 − 10 = 5).' }
+        ], answer: 'Nucleus 15+, rings with <b>2, 8, 5</b> electrons; 5 valence electrons.' },
+        { t: 'example', title: 'Identify an atom from its shells', problem: 'A neutral atom has 2 electrons in shell 1, 8 in shell 2 and 3 in shell 3. Name the element, its period and its group.', steps: [
+          { h: 'Add the electrons', html: '2 + 8 + 3 = ' + MG.n('13') + ' electrons. A neutral atom has the same number of protons.' },
+          { h: 'Use the atomic number', html: 'Z = 13 is <b>aluminum</b>.' },
+          { h: 'Period and group', html: 'Three occupied shells: ' + MG.f('period 3') + '. Three valence electrons: group 13 (13 − 10 = 3).' }
+        ], answer: 'Aluminum, period 3, group 13.' },
+        { t: 'example', title: 'Ground state or excited state?', problem: 'A sodium atom (Z = 11) has its electrons arranged 2, 7, 2. Is it in the ground state? If not, what could happen next?', steps: [
+          { h: 'Count first', html: '2 + 7 + 2 = 11, so it really is a neutral sodium atom.' },
+          { h: 'Compare with the ground state', html: 'The ground state of sodium is ' + MG.k('2, 8, 1') + '. Here shell 2 has only 7 and shell 3 has 2, so one electron has jumped from shell 2 to shell 3.' },
+          { h: 'Conclusion', html: 'This is an <b>excited state</b>. The electron can fall back to shell 2 and give off a photon of light with energy equal to the gap between the shells.' }
+        ], answer: 'Excited state; a photon is emitted when the electron falls back.' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Bohr model builder', desc: 'Pick any element from 1 to 36 and see its Bohr model, the electrons in each shell, and its valence electrons.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('p', { class: 'note' });
+            const draw = (z) => {
+              const e = el(z), b = SV.make(640, 270, { title: 'Bohr model of ' + e.name, desc: 'Shells and electrons' }), sh = trimShells(z);
+              const cy = 135, cx = 140, o = bohr(b, cx, cy, z, { r1: 36, step: 22, r0: 15 });
+              b.text(300, 40, e.name + ' (Z = ' + z + ')', { anchor: 'start', size: 17, weight: 700 });
+              sh.forEach((c, i) => b.text(300, 76 + i * 28, 'Shell ' + (i + 1) + ':  ' + c + ' electron' + (c > 1 ? 's' : '') + '  (max ' + 2 * (i + 1) * (i + 1) + ')', { anchor: 'start', size: 14 }));
+              b.box(300, 196, 310, 40, 'Valence electrons = ' + sh[sh.length - 1], { size: 15, fill: C.panel2 });
+              out.innerHTML = b.html();
+              info.innerHTML = 'Shell counts: <b>' + sh.join(', ') + '</b> &middot; ' + sh.length + ' shells = period ' + sh.length + (z > 20 ? ' &middot; Notice the third shell grows beyond 8 after calcium.' : '.');
+            };
+            root.appendChild(ctl.row(ctl.select('Element', E.list.filter((e) => e.z <= 36).map((e) => ({ v: e.z, t: e.z + '  ' + e.sym + ' (' + e.name + ')' })), 11, (v) => draw(+v))));
+            root.appendChild(out); root.appendChild(info); draw(11);
+          },
+          states: [{ name: 'H', set(r) { setSel(r, 1); } }, { name: 'Ca', set(r) { setSel(r, 20); } }, { name: 'Zn', set(r) { setSel(r, 30); } }, { name: 'Kr', set(r) { setSel(r, 36); } }] },
+        { t: 'check', q: 'How many valence electrons does a sulfur atom (Z = 16) have?', choices: ['2', '6', '8', '16'], answer: 1, why: 'Sulfur is 2, 8, 6, so the outer shell has 6 electrons (group 16).', explain: ['2 is the number in the first shell, not the outer shell.', null, '8 is the number in shell 2.', '16 is the total number of electrons.'] },
+        { t: 'check', q: 'Which set of electrons per shell is a correct ground-state arrangement for calcium (Z = 20)?', choices: ['2, 8, 10', '2, 8, 8, 2', '2, 8, 6, 4', '2, 18'], answer: 1, why: 'Shell 3 takes 8 and then the fourth shell begins. Calcium is 2, 8, 8, 2, with 2 valence electrons.', explain: ['Shell 3 is treated as full at 8 for the first 20 elements.', null, 'The inner shells fill completely before an outer shell starts.', 'Shell 1 holds only 2.'] },
+        { t: 'check', q: 'How many electrons can the <b>third</b> shell hold at most?', choices: ['8', '18', '32', '9'], answer: 1, why: 'The maximum is 2n² = 2(3)² = 18.' },
+        { t: 'drill', title: 'Valence electrons from the atomic number', make: (R) => { const z = R.int(3, 20), e = el(z), v = lastShell(z);
+          return { q: 'How many electrons are in the <b>outermost shell</b> of a neutral ' + e.name + ' atom (atomic number ' + z + ')?', ans: v, hint: 'Fill 2, 8, 8, 2 and see what is left for the last shell.',
+            show: 'Shells: <b>' + trimShells(z).join(', ') + '</b> (total ' + z + '). The last shell holds <b>' + v + '</b>, so ' + e.name + ' has ' + v + ' valence electron' + (v > 1 ? 's' : '') + '.' }; } },
+        { t: 'drill', title: 'How many shells?', make: (R) => { const z = R.int(3, 36), e = el(z), s = trimShells(z).length;
+          return { q: 'How many occupied electron shells does a neutral ' + e.name + ' atom (Z = ' + z + ') have?', ans: s, hint: 'This equals the period number of the element.',
+            show: e.name + ' is in period <b>' + e.period + '</b>, so it has <b>' + s + '</b> occupied shells (' + trimShells(z).join(', ') + ').' }; } }
+      ] }
+    ]
+  };
+
+  /* =====================================================  TOPIC 2: electron configurations  ===================================================== */
+  function aufbauDiagram() {
+    const b = SV.make(700, 414, { title: 'Aufbau diagonal rule', desc: 'Subshell boxes by shell with diagonal arrows showing the filling order' });
+    const cols = { 0: 118, 1: 248, 2: 378, 3: 508 }, bw = 64, bh = 28, ry = (n) => 62 + (n - 1) * 46, names = 'spdf';
+    const subs = [];
+    for (let n = 1; n <= 7; n++) for (let l = 0; l <= Math.min(3, n - 1) && !(n === 7 && l > 1) && !(n === 6 && l > 2); l++) subs.push({ n, l });
+    const order = subs.slice().sort((a, c) => (a.n + a.l) - (c.n + c.l) || a.n - c.n), idx = (n, l) => order.findIndex((o) => o.n === n && o.l === l) + 1;
+    const used = {}; E.ORDER.forEach((o) => { used[o[0] + ',' + o[1]] = 1; });
+    ['s  (max 2 e⁻)', 'p  (max 6 e⁻)', 'd  (max 10 e⁻)', 'f  (max 14 e⁻)'].forEach((t, i) => b.text(cols[i] + bw / 2, 34, t, { size: 13, weight: 700 }));
+    for (let n = 1; n <= 7; n++) b.text(cols[0] - 12, ry(n) + bh / 2 + 5, 'n = ' + n, { anchor: 'end', size: 13, fill: C.muted });
+    subs.forEach((s) => {
+      const x = cols[s.l], y = ry(s.n), u = used[s.n + ',' + s.l];
+      b.rect(x, y, bw, bh, { fill: u ? C.panel2 : 'none', stroke: u ? C.ink : C.muted, sw: u ? 1.6 : 1.1, rx: 5 });
+      b.text(x + 10, y + 19, String(idx(s.n, s.l)), { anchor: 'middle', size: 12, fill: C.muted });
+      b.text(x + 40, y + 19, s.n + names[s.l], { size: 15, weight: 700 });
+    });
+    subs.forEach((s) => {
+      if (s.l === 0) return; const t = subs.find((q) => q.n === s.n + 1 && q.l === s.l - 1); if (!t) return;
+      b.line(cols[s.l], ry(s.n) + bh, cols[t.l] + bw, ry(t.n), { stroke: C.accent, sw: 2, arrow: 'end' });
+    });
+    b.text(350, 402, 'Shaded boxes are used by elements 1 to 56. The small number is the filling order.', { size: 13, fill: C.muted });
+    return b.html();
+  }
+  function blocksDiagram() {
+    const b = SV.make(720, 440, { title: 'The periodic table colored by block', desc: 'The s, p, d and f blocks of the periodic table with element symbols for hydrogen through barium' });
+    const x0 = 44, pitch = 36, cw = 32, y0 = 54, rp = 34, ch = 30, col = (g) => x0 + (g - 1) * pitch, row = (p) => y0 + (p - 1) * rp;
+    const blockOf = (p, g) => (g <= 2 ? 's' : g >= 13 ? 'p' : 'd'), color = { s: C.g, p: C.f, d: C.k, f: C.n };
+    for (let g = 1; g <= 18; g++) b.text(col(g) + cw / 2, 44, String(g), { size: 12, fill: C.muted });
+    for (let p = 1; p <= 7; p++) {
+      b.text(x0 - 10, row(p) + 20, String(p), { anchor: 'end', size: 12, fill: C.muted });
+      for (let g = 1; g <= 18; g++) {
+        if (p === 1 && g > 1 && g < 18) continue; if ((p === 2 || p === 3) && g > 2 && g < 13) continue;
+        const bl = p === 1 ? 's' : blockOf(p, g), e = E.list.find((q) => q.period === p && q.group === g);
+        b.rect(col(g), row(p), cw, ch, { fill: color[bl], op: 0.3, stroke: color[bl], sw: 1.4, rx: 4 });
+        if (e) b.text(col(g) + cw / 2, row(p) + 20, e.sym, { size: 12, weight: 600 });
+      }
+    }
+    [['4f', 8], ['5f', 9]].forEach(([lab, k], i) => {
+      const y = row(8) + 4 + i * rp; b.text(col(3) - 10, y + 20, lab, { anchor: 'end', size: 13, weight: 700, fill: C.n });
+      for (let g = 3; g <= 16; g++) b.rect(col(g), y, cw, ch, { fill: C.n, op: 0.3, stroke: C.n, sw: 1.4, rx: 4 });
+    });
+    b.text(290, 82, 'Block = the subshell that receives the', { size: 14, weight: 700 });
+    b.text(290, 102, 'LAST electron (the highest-energy one)', { size: 14, weight: 700 });
+    b.text(290, 128, 'Period number = shell n for s and p blocks', { size: 13, fill: C.muted });
+    const ly = 420; [['s block: groups 1-2', 's', 40], ['p block: groups 13-18', 'p', 218], ['d block: groups 3-12', 'd', 410], ['f block', 'f', 596]].forEach(([t, k, x]) => {
+      b.rect(x, ly - 13, 16, 16, { fill: color[k], op: 0.3, stroke: color[k], sw: 1.4, rx: 3 }); b.text(x + 24, ly, t, { anchor: 'start', size: 13 });
+    });
+    return b.html();
+  }
+
+  const T2 = {
+    id: 'u3-config', title: 'Electron configurations', summary: 'Subshells, the aufbau order, full and condensed configurations, blocks, and the Cr and Cu exceptions.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: 'Shells are split into <b>subshells</b> called <b>s, p, d and f</b>. An <b>electron configuration</b> lists which subshells hold electrons and how many. For example, <b>1s² 2s² 2p⁴</b> means 2 electrons in the 1s subshell, 2 in 2s and 4 in 2p (oxygen, 8 electrons). The big number is the shell n, the letter is the subshell, and the <b>superscript is the number of electrons</b>.' },
+        { t: 'table', caption: 'Subshells and how many electrons they hold', head: ['Subshell', 'Orbitals (boxes)', 'Max electrons', 'First appears in shell'], rows: [['s', '1', '2', 'n = 1'], ['p', '3', '6', 'n = 2'], ['d', '5', '10', 'n = 3'], ['f', '7', '14', 'n = 4']], note: 'Each orbital holds at most 2 electrons. Shell n has n subshells: n = 3 has 3s, 3p and 3d.' },
+        { t: 'key', title: 'Key ideas: writing a configuration', items: [
+          'Electrons fill the <b>lowest-energy subshell first</b> (the <b>aufbau principle</b>, from the German for "building up").',
+          'Filling order: <b>1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s</b>. Notice <b>4s fills before 3d</b>.',
+          'Capacities: s = 2, p = 6, d = 10, f = 14. Superscripts must add up to the atomic number of a neutral atom.',
+          'Follow the diagonal arrows in the diagram: each arrow runs from upper right to lower left, and the next arrow starts at the top of the next diagonal.'
+        ] },
+        { t: 'diagram', id: 'u3-aufbau', caption: 'The diagonal rule. Read the numbers in order (1, 2, 3 …) to get the filling order. The arrows connect subshells that fill one after another along each diagonal.', svg: aufbauDiagram },
+        { t: 'warn', items: ['Stopping at the wrong place: the last subshell can be only partly full. Count electrons as you go and stop when you reach Z.', 'Writing 3d before 4s while <i>filling</i> is wrong. (Writing the finished configuration in shell order is allowed; see the next section.)'] }
+      ] },
+      { title: 'Table blocks and shortcuts', blocks: [
+        { t: 'p', html: 'The periodic table is shaped by the subshells. Each <b>block</b> is named for the subshell that gets the <b>last electron</b>. You can read a configuration straight off the table by walking across the periods.' },
+        { t: 'diagram', id: 'u3-blocks', caption: 'Periodic-table blocks. Symbols are shown for H through Ba (elements 1 to 56). Helium is in the s block (1s²) even though it sits in group 18. Some tables put La and Ac (or Lu and Lr) in group 3; here the f-block rows are drawn separately.', svg: blocksDiagram },
+        { t: 'key', title: 'Key ideas: using the table', items: [
+          '<b>Condensed (noble-gas) configuration</b>: replace the inner electrons with the symbol of the previous noble gas in brackets, then write what is left. Sulfur: <b>[Ne] 3s² 3p⁴</b>.',
+          'The period tells you the <b>shell n of the s and p subshells</b>. The d subshell of a transition metal is <b>(n − 1)d</b>: period 4 uses 3d, period 5 uses 4d.',
+          '<b>Valence electrons</b> are the electrons in the outermost shell: the s and p electrons of the highest n. For main-group elements this equals the group number (group − 10 for groups 13 to 18).',
+          'In the d block the s electrons of the outer shell are usually counted as the valence electrons (most transition metals have 1 or 2).'
+        ] },
+        { t: 'h', html: 'The exceptions: chromium and copper' },
+        { t: 'p', html: 'Following the diagonal rule gives Cr = [Ar] 4s² 3d⁴ and Cu = [Ar] 4s² 3d⁹. The real configurations are different:' },
+        { t: 'table', head: ['Element', 'Expected', 'Actual (experiment)'], rows: [['Cr (24)', '[Ar] 4s² 3d⁴', '<b>[Ar] 4s¹ 3d⁵</b>'], ['Cu (29)', '[Ar] 4s² 3d⁹', '<b>[Ar] 4s¹ 3d¹⁰</b>']], note: 'Other heavier elements such as Mo and Ag behave the same way. For this course, remember Cr and Cu.' },
+        { t: 'p', html: '<b>Why?</b> The 4s and 3d subshells are very close in energy, and a <b>half-filled</b> (d⁵) or <b>completely filled</b> (d¹⁰) d subshell is slightly more stable than d⁴ or d⁹. Moving one electron from 4s into 3d costs almost nothing and gives that extra stability, so one 4s electron moves.' },
+        { t: 'tip', items: ['If the question says "write the electron configuration of Cr or Cu", check for the exception first. A multiple-choice answer with 4s² 3d⁴ for chromium is the trap.'] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Full and condensed configuration of selenium', problem: 'Write the full and condensed electron configuration of selenium (Se, Z = 34) and state its valence electrons.', steps: [
+          { h: 'Count electrons', html: 'Neutral Se has Z = ' + MG.g('34') + ' electrons.' },
+          { h: 'Fill in order', html: '1s² (2) → 2s² (4) → 2p⁶ (10) → 3s² (12) → 3p⁶ (18) → 4s² (20) → 3d¹⁰ (30) → 4p⁴ (34). Stop at 34.', why: 'The running total in brackets shows when to stop. The last subshell 4p holds up to 6, so it gets only 4.' },
+          { h: 'Write the full configuration', html: MG.f('1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁴') },
+          { h: 'Condense', html: 'The previous noble gas is argon (18 electrons): ' + MG.f('[Ar] 4s² 3d¹⁰ 4p⁴') + '.' },
+          { h: 'Valence electrons', html: 'Outer shell is n = 4: 4s² + 4p⁴ = ' + MG.n('6') + ' valence electrons (group 16). The 3d electrons are in an inner shell.' }
+        ], answer: '1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁴; condensed [Ar] 4s² 3d¹⁰ 4p⁴; 6 valence electrons.' },
+        { t: 'example', title: 'Read the configuration off the table', problem: 'Write the condensed configuration of antimony (Sb) using only its position: period 5, group 15.', steps: [
+          { h: 'Noble gas before it', html: 'The noble gas at the end of period 4 is krypton, so start with ' + MG.k('[Kr]') + '.' },
+          { h: 'Walk across period 5', html: 'Period 5 starts with 5s (groups 1 to 2), then 4d (groups 3 to 12), then 5p (groups 13 to 18).' },
+          { h: 'Count the boxes passed', html: 'Sb is in group 15: 5s² (2 electrons), 4d¹⁰ (10 electrons), then the third 5p element (group 13, 14, 15), so ' + MG.n('5p³') + '.' }
+        ], answer: '[Kr] 5s² 4d¹⁰ 5p³ (5 valence electrons: 5s² and 5p³).' },
+        { t: 'example', title: 'Identify an element from its configuration', problem: 'An atom has the configuration 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d³. Which element is it, and in which block?', steps: [
+          { h: 'Add the superscripts', html: '2 + 2 + 6 + 2 + 6 + 2 + 3 = ' + MG.n('23') + '.' },
+          { h: 'Match to Z', html: 'Z = 23 is <b>vanadium</b>.' },
+          { h: 'Block', html: 'The last electron went into 3d, so vanadium is in the ' + MG.f('d block') + ' (group 5, period 4).' }
+        ], answer: 'Vanadium (V), a d-block element.' },
+        { t: 'example', title: 'An exception', problem: 'Write the condensed configuration of copper (Z = 29) and explain it.', steps: [
+          { h: 'Expected', html: 'Following the order gives [Ar] 4s² 3d⁹.' },
+          { h: 'Apply the exception', html: 'One 4s electron moves into 3d to make the d subshell completely full: ' + MG.f('[Ar] 4s¹ 3d¹⁰') + '.' },
+          { h: 'Check', html: '18 + 1 + 10 = 29 electrons.' }
+        ], answer: '[Ar] 4s¹ 3d¹⁰ (a full 3d subshell is extra stable).' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Configuration builder', desc: 'Pick any element from 1 to 56 (hydrogen to barium). The bubbles show each subshell; filled bubbles are electrons.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' });
+            const draw = (z) => {
+              const e = el(z), conf = E.config(z).slice().sort((a, c) => (a.n + a.l) - (c.n + c.l) || a.n - c.n), caps = [2, 6, 10, 14];
+              const b = SV.make(560, 20 + conf.length * 24, { title: 'Subshell filling for ' + e.name, desc: 'Circles are electron slots' });
+              conf.forEach((o, i) => {
+                const y = 18 + i * 24; b.text(40, y + 5, o.n + o.sub, { anchor: 'end', size: 14, weight: 700 });
+                for (let j = 0; j < caps[o.l]; j++) b.circle(60 + j * 17, y, 6, { fill: j < o.e ? C.e : 'none', stroke: j < o.e ? C.e : C.muted, sw: 1.4 });
+                b.text(60 + caps[o.l] * 17 + 6, y + 5, o.e + ' / ' + caps[o.l], { anchor: 'start', size: 12, fill: C.muted });
+              });
+              out.innerHTML = b.html();
+              const exc = [24, 29, 41, 42, 44, 45, 46, 47].includes(z);
+              info.innerHTML = '<p><b>' + e.name + '</b> (Z = ' + z + ', period ' + e.period + ', group ' + e.group + ', ' + e.block + ' block)</p>' +
+                '<p>Full configuration: ' + cfg('<b>' + E.configStr(z) + '</b>') + '</p>' +
+                '<p>Condensed: ' + cfg('<b>' + E.configStr(z, { condensed: true }) + '</b>') + '</p>' +
+                '<p>Written in shell order: ' + cfg(E.configStr(z, { shellOrder: true })) + '</p>' +
+                '<p>Valence electrons: <b>' + E.valence(z) + '</b>' + (e.block === 'd' ? ' (outer s electrons)' : '') + '</p>' +
+                (exc ? '<p><b>Exception:</b> this element does not follow the simple filling order.' + (z === 24 || z === 29 ? ' A half-full or full d subshell is more stable.' : '') + '</p>' : '');
+            };
+            root.appendChild(ctl.row(ctl.select('Element', E.list.map((e) => ({ v: e.z, t: e.z + '  ' + e.sym + ' (' + e.name + ')' })), 26, (v) => draw(+v))));
+            root.appendChild(out); root.appendChild(info); draw(26);
+          },
+          states: [{ name: 'H', set(r) { setSel(r, 1); } }, { name: 'Cr', set(r) { setSel(r, 24); } }, { name: 'Cu', set(r) { setSel(r, 29); } }, { name: 'Ba', set(r) { setSel(r, 56); } }, { name: 'Pd', set(r) { setSel(r, 46); } }] },
+        { t: 'check', q: 'Which is the correct condensed electron configuration of iron (Z = 26)?', choices: ['[Ar] 4s² 3d⁸', '[Ar] 4s² 3d⁶', '[Ne] 4s² 3d⁶', '[Ar] 4s² 4d⁶'], answer: 1, why: 'Iron has 26 electrons: [Ar] accounts for 18, then 4s² (20) and 3d⁶ (26).', explain: ['That adds up to 28 electrons.', null, 'Neon is the core of only 10 electrons, so this total is wrong.', 'In period 4 the d subshell is 3d, not 4d.'] },
+        { t: 'check', q: 'Which element has the configuration [Kr] 5s² 4d¹⁰ 5p⁴?', choices: ['Se', 'Te', 'Sn', 'Xe'], answer: 1, why: 'Period 5, 5p⁴ is the fourth p element: group 16, tellurium. Selenium is the same group but period 4.', explain: ['Selenium would be [Ar] 4s² 3d¹⁰ 4p⁴.', null, 'Tin has 5p².', 'Xenon would be 5p⁶.'] },
+        { t: 'check', q: 'Chromium\'s actual configuration is [Ar] 4s¹ 3d⁵ because', choices: ['half-filled d subshells are extra stable and 4s and 3d are close in energy', '4s is always higher in energy than 3d', 'chromium has only 23 electrons', 'electrons prefer to be alone in every subshell'], answer: 0, why: 'The 4s and 3d energies are very close, so promoting one electron to make a half-full 3d is favorable.' },
+        { t: 'drill', title: 'Count electrons in a subshell', make: (R) => { const z = R.pick([8, 9, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35]), e = el(z), c = E.config(z), opts = c.filter((o) => o.sub === 'p' || o.sub === 'd' || (o.sub === 's' && o.n > 1)), o = R.pick(opts);
+          return { q: 'How many electrons are in the <b>' + o.n + o.sub + '</b> subshell of a neutral ' + e.name + ' atom (Z = ' + z + ')?', ans: o.e, hint: 'Write the configuration in filling order and read the superscript.', show: 'Configuration: <b>' + E.configStr(z) + '</b>. The ' + o.n + o.sub + ' subshell has <b>' + o.e + '</b>.' }; } },
+        { t: 'drill', title: 'Total electrons in all p subshells', make: (R) => { const z = R.int(10, 36), e = el(z), t = E.config(z).filter((o) => o.sub === 'p').reduce((s, o) => s + o.e, 0);
+          return { q: 'How many electrons in a neutral ' + e.name + ' atom (Z = ' + z + ') are in <b>p</b> subshells in total?', ans: t, hint: 'Add up the superscripts on every p subshell.', show: 'Configuration: <b>' + E.configStr(z) + '</b>. The p electrons add to <b>' + t + '</b>.' }; } }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2];
+
+  MG.registerUnit({
+    id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',
+    tagline: 'Where the electrons are decides how atoms behave, and the periodic trends are Coulomb\'s law in action.',
+    skills: [],
+    topics: TOPICS
+  });
+})();

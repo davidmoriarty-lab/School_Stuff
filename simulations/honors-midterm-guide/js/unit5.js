@@ -170,7 +170,8 @@
       res.same = true; res.reacts = false; res.driving = [];
       res.why = A.cat.key === B.cat.key ? 'Both compounds contain the same cation (' + fm(ionStr(A.cat, '+')) + '), so swapping partners gives the same two compounds back. Nothing new can form.' :
         'Both compounds contain the same anion (' + fm(ionStr(A.an, '-')) + '), so swapping partners gives the same two compounds back. Nothing new can form.';
-      res.ionsAll = [];
+      res.ionsAll = []; res.right = []; res.coL = [1, 1]; res.coR = []; res.net = { L: [], R: [] };
+      res.after = []; res.left.forEach((x) => x.ions.forEach((io) => { const e = res.after.find((u) => u.f === io.f); if (e) e.c += io.n; else res.after.push({ type: 'ion', f: io.f, c: io.n, ion: io.ion }); }));
       return res;
     }
     res.X = { cat: A.cat, an: B.an }; res.Y = { cat: B.cat, an: A.an };
@@ -345,8 +346,8 @@
   /* balancing method: 5 boxes */
   function dgBalanceSteps() {
     const b = SV.make(680, 190, { title: 'Steps for balancing an equation', desc: 'Write formulas, tally atoms, fix one element at a time, clear fractions, recount.' });
-    const labels = ['1  Write the\ncorrect formulas', '2  Tally the atoms\non each side', '3  Change coefficients\none element at a time', '4  Clear any fraction\n(multiply all by 2)', '5  Recount every\natom to check'];
-    const subs = ['never edit\nsubscripts', 'treat a\npolyatomic ion\nas one group', 'metals, then\nnonmetals,\nH and O last', 'then reduce to\nlowest terms', 'both sides\nmust match'];
+    const labels = ['1  Write the\ncorrect formulas', '2  Tally the atoms\non each side', '3  Change\ncoefficients', '4  Clear any\nfractions', '5  Recount every\natom to check'];
+    const subs = ['never edit\nsubscripts', 'treat a\npolyatomic ion\nas one group', 'one element at\na time; H and O\nlast', 'multiply all by 2,\nthen reduce', 'both sides\nmust match'];
     const cols = ['#a5d8ff', '#b2f2bb', '#ffe08a', '#ffc9a8', '#d0bfff'];
     labels.forEach((t, i) => {
       const x = 8 + i * 133;
@@ -385,7 +386,7 @@
     b.text(70, 458, 'least active', { size: 13, weight: 700 });
     SERIES.forEach((s, i) => {
       const hy = s === 'H';
-      b.box(114, y0 + i * pitch, 160, 21, hy ? 'H  (hydrogen, the dividing line)' : s + '  ' + SERIES_NAME[s], { size: 13, weight: hy ? 700 : 500, fill: hy ? '#ffe08a' : C.panel2, tc: hy ? '#111' : C.ink, stroke: hy ? '#b87400' : C.line, sw: hy ? 2 : 1.2 });
+      b.box(114, y0 + i * pitch, 160, 21, hy ? 'H  (hydrogen)' : s + '  ' + SERIES_NAME[s], { size: 13, weight: hy ? 700 : 500, fill: hy ? '#ffe08a' : C.panel2, tc: hy ? '#111' : C.ink, stroke: hy ? '#b87400' : C.line, sw: hy ? 2 : 1.2 });
     });
     const grp = (r0, r1, label, col) => { const ya = y0 + r0 * pitch, yb = y0 + r1 * pitch + 21; b.line(292, ya, 292, yb, { stroke: col, sw: 3 }); b.text(304, (ya + yb) / 2 + 4, label, { size: 13, anchor: 'start' }); };
     grp(0, 4, 'react with cold water', '#2457d6');
@@ -414,9 +415,9 @@
     };
     if (free) lab(free, labFree, true, '#1c6dd0');
     if (inComp) lab(inComp, labIn, false, '#c92a2a');
-    b.text(x0, 150, 'most active', { size: 13, anchor: 'start', weight: 600 });
-    b.text(x0 + items.length * (bw + gap) - gap, 150, 'least active', { size: 13, anchor: 'end', weight: 600 });
-    b.line(x0 + 92, 145, x0 + items.length * (bw + gap) - 104, 145, { arrow: 'end', sw: 1.5, stroke: C.muted });
+    b.text(20, 150, 'most active', { size: 13, anchor: 'start', weight: 600 });
+    b.text(660, 150, 'least active', { size: 13, anchor: 'end', weight: 600 });
+    b.line(112, 145, 556, 145, { arrow: 'end', sw: 1.5, stroke: C.muted });
     return b.html();
   }
 
@@ -549,7 +550,7 @@
       { name: 'start H2 + O2', set(root) { root.__api.load(root.__idx('H2,O2')); } },
       { name: 'answer Fe + O2', set(root) { root.__api.load(root.__idx('Fe,O2')); root.__api.answer(); } },
       { name: 'partly balanced Al + HCl', set(root) { root.__api.load(root.__idx('Al,HCl')); root.__api.bump(0, 1); root.__api.bump(1, 5); } },
-      { name: 'big CH4', set(root) { root.__api.load(root.__idx('C3H8,O2')); root.__api.answer(); } },
+      { name: 'big CH4', set(root) { root.__api.load(root.__idx('CH4,O2')); root.__api.answer(); } },
       { name: 'oversized', set(root) { root.__api.load(root.__idx('Zn,HCl')); for (let i = 0; i < 4; i++) root.__api.bump(0, 2); } }
     ]
   };

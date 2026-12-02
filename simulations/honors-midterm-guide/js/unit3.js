@@ -791,7 +791,7 @@
           'Highest IE: the <b>noble gases</b> (He is the highest of all). Lowest IE: the <b>alkali metals</b> (Cs, Fr).',
           'Atoms with a low IE lose electrons easily and form <b>cations</b> (metals). Atoms with a high IE hold electrons and tend to gain them (nonmetals).'
         ] },
-        { t: 'diagram', id: 'u3-ie-graph', caption: 'First ionization energy of the first 20 elements. Peaks (teal) are noble gases; the lowest points (pink) are alkali metals. The red "dip" labels mark the two small exceptions in each period.', svg: ieLine },
+        { t: 'diagram', id: 'u3-ie-graph', caption: 'First ionization energy of the first 20 elements. Peaks (labeled in blue) are noble gases; the lowest points (pink dots) are alkali metals. The red "dip" labels mark the two small exceptions in each period.', svg: ieLine },
         { t: 'h', html: 'The two small dips in each period' },
         { t: 'table', head: ['Dip', 'What happens', 'Why'], rows: [
           ['Be → B (group 2 → 13)', 'IE₁ drops (900 → 801)', 'B\'s outer electron is in a <b>2p</b> subshell, which is slightly higher in energy and farther out and shielded by the 2s electrons. Be\'s electron is in 2s, held more tightly.'],
@@ -855,12 +855,138 @@
       ] }
     ]
   };
-  const TOPICS = [T1,T2,T3,T4,T5,T6,T7];
+
+  /* =====================================================  TOPIC 8: ionic radius and electronegativity  ===================================================== */
+  const ION = (sym, ch, r) => ({ sym, ch, r, z: E.bySym[sym].z });
+  const SERIES = {
+    ne: ['Isoelectronic with Ne (10 electrons)', [ION('N', -3, 146), ION('O', -2, 140), ION('F', -1, 133), ION('Na', 1, 102), ION('Mg', 2, 72), ION('Al', 3, 54)], 'iso'],
+    ar: ['Isoelectronic with Ar (18 electrons)', [ION('P', -3, 212), ION('S', -2, 184), ION('Cl', -1, 181), ION('K', 1, 138), ION('Ca', 2, 100), ION('Sc', 3, 75)], 'iso'],
+    kr: ['Isoelectronic with Kr (36 electrons)', [ION('Se', -2, 198), ION('Br', -1, 196), ION('Rb', 1, 152), ION('Sr', 2, 118), ION('Y', 3, 90)], 'iso'],
+    g1: ['Group 1 cations', [ION('Li', 1, 76), ION('Na', 1, 102), ION('K', 1, 138), ION('Rb', 1, 152), ION('Cs', 1, 167)], 'grp'],
+    g17: ['Group 17 anions (halides)', [ION('F', -1, 133), ION('Cl', -1, 181), ION('Br', -1, 196), ION('I', -1, 220)], 'grp']
+  };
+  function seriesSvg(key) {
+    const items = SERIES[key][1], b = SV.make(680, 290, { title: 'Ionic radii: ' + SERIES[key][0], desc: 'Bar chart of ionic radius in picometers with proton counts' });
+    bars(b, { x0: 84, y0: 24, w: 570, h: 200, ymax: 250, ticks: [0, 50, 100, 150, 200, 250], yTitle: 'Ionic radius (pm)', titleX: 16,
+      items: items.map((i) => ({ v: i.r, label: ionSv(i.sym, i.ch), sub: i.z + ' protons', color: i.ch > 0 ? C.g : C.n, lfs: 1 })) });
+    return b.html();
+  }
+  function ionSizes() {
+    const IR = { Na: 102, Mg: 72, Cl: 181, O: 140 }, CH = { Na: 1, Mg: 2, Cl: -1, O: -2 }, sc = 0.22, cy = 82;
+    const b = SV.make(720, 196, { title: 'Atoms compared with their ions', desc: 'Circles drawn to scale: cations are smaller than their atoms and anions are larger' });
+    ['Na', 'Mg', 'Cl', 'O'].forEach((s, i) => {
+      const e = E.bySym[s], ra = e.radius * sc, ri = IR[s] * sc, lx = 14 + i * 177, ca = lx + ra, ci = lx + 2 * ra + 38 + ri, ch = CH[s];
+      b.circle(ca, cy, ra, { fill: C.k, op: 0.3, stroke: C.k, sw: 1.6 }); b.circle(ci, cy, ri, { fill: ch > 0 ? C.g : C.n, op: 0.3, stroke: ch > 0 ? C.g : C.n, sw: 1.6 });
+      b.line(lx + 2 * ra + 5, cy, lx + 2 * ra + 33, cy, { sw: 1.8, arrow: 'end' }); b.text(lx + 2 * ra + 19, cy - 10, (ch > 0 ? '−' : '+') + Math.abs(ch) + ' e⁻', { size: 12, fill: C.muted });
+      b.text(ca, 146, s, { size: 14, weight: 700 }); b.text(ca, 164, e.radius + ' pm', { size: 12, fill: C.muted });
+      b.text(ci, 146, ionSv(s, ch), { size: 14, weight: 700 }); b.text(ci, 164, IR[s] + ' pm', { size: 12, fill: C.muted });
+    });
+    b.text(360, 188, 'Circles are drawn to the same scale (atomic radii from the table; ionic radii are typical crystal values).', { size: 12, fill: C.muted });
+    return b.html();
+  }
+  function enBars() {
+    const b = SV.make(720, 290, { title: 'Electronegativity trends', desc: 'Bar charts of Pauling electronegativity across period 2 and down group 17' });
+    const common = { y0: 44, h: 176, ymax: 4, ticks: [0, 1, 2, 3, 4], fv: (v) => v.toFixed(2), tf: (t) => t.toFixed(1) };
+    const p2 = ['Li', 'Be', 'B', 'C', 'N', 'O', 'F'].map((s) => E.bySym[s]), g17 = ['F', 'Cl', 'Br', 'I'].map((s) => E.bySym[s]);
+    b.text(230, 24, 'Across period 2: increases', { size: 14, weight: 700 }); b.text(560, 24, 'Down group 17: decreases', { size: 14, weight: 700 });
+    bars(b, Object.assign({ x0: 70, w: 320, items: p2.map((e) => ({ v: e.en, label: e.sym, color: C.k })), yTitle: 'Electronegativity', titleX: 14 }, common));
+    bars(b, Object.assign({ x0: 450, w: 240, items: g17.map((e) => ({ v: e.en, label: e.sym, color: C.k })) }, common));
+    return b.html();
+  }
+  function enDrill(R) {
+    for (let t = 0; t < 80; t++) {
+      const mode = R.pick(['period', 'group']); let pool;
+      if (mode === 'period') pool = E.list.filter((e) => e.period === R.pick([2, 3, 4]) && e.en !== null && e.block !== 'd'); else pool = E.list.filter((e) => e.group === R.pick([1, 2, 14, 15, 16, 17]) && e.z > 1 && e.en !== null);
+      if (pool.length < 4) continue;
+      const pick = R.pickN(pool, 4), want = pick.slice().sort(mode === 'period' ? (a, c) => c.group - a.group : (a, c) => a.period - c.period)[0], byData = pick.slice().sort((a, c) => c.en - a.en);
+      if (byData[0] !== want || byData[0].en - byData[1].en < 0.1) continue;
+      const sh = R.shuffle(pick);
+      return { q: 'Which of these has the <b>highest</b> electronegativity?', choices: sh.map((e) => e.name + ' (' + e.sym + ')'), ans: sh.indexOf(want), hint: 'Electronegativity increases toward the upper right of the table (fluorine is the highest).',
+        show: (mode === 'period' ? 'Same period: electronegativity increases left to right (more protons, same shell).' : 'Same group: electronegativity decreases down the group (more energy levels, farther from the nucleus).') + ' Answer: <b>' + want.name + '</b> (' + byData.map((e) => e.sym + ' ' + e.en.toFixed(2)).join(', ') + ').' };
+    }
+    return { q: 'Which is more electronegative, F or Cl?', choices: ['F', 'Cl'], ans: 0, show: 'F is above Cl in group 17.' };
+  }
+  function ionDrill(R) {
+    const keys = ['ne', 'ar', 'kr'], s = SERIES[R.pick(keys)][1], pick = R.pickN(s, 4), small = R.pick([true, false]), sorted = pick.slice().sort((a, c) => a.r - c.r), want = small ? sorted[0] : sorted[3], sh = R.shuffle(pick);
+    return { q: 'These ions are isoelectronic. Which has the <b>' + (small ? 'smallest' : 'largest') + '</b> radius?', choices: sh.map((i) => ionH(i.sym, i.ch)), ans: sh.indexOf(want), hint: 'Same number of electrons, so compare protons. More protons pull the electrons in harder.',
+      show: 'All have ' + (want.z - want.ch) + ' electrons. The ion with the most protons is smallest and the one with the fewest protons is largest: ' + sorted.map((i) => ionH(i.sym, i.ch) + ' (' + i.z + ' p)').join(' &lt; ') + '. Answer: <b>' + ionH(want.sym, want.ch) + '</b>.' };
+  }
+
+  const T8 = {
+    id: 'u3-ionic', title: 'Ionic radius and electronegativity', summary: 'Why cations shrink and anions grow, ranking isoelectronic ions, and the electronegativity trend.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'key', title: 'Key ideas: ionic radius', items: [
+          '<b>A cation is smaller than its atom.</b> The atom loses its outer shell (or at least some electrons), so there are fewer energy levels, and the same number of protons now pull on fewer electrons, so there is less electron-electron repulsion and a stronger pull on each remaining electron.',
+          '<b>An anion is larger than its atom.</b> The same number of protons now has to hold more electrons. The added electrons repel each other and spread out, and the attraction per electron falls.',
+          '<b>Isoelectronic ions:</b> with the same number of electrons, the ion with <b>more protons</b> pulls harder and is <b>smaller</b>. For N³⁻, O²⁻, F⁻, Na⁺, Mg²⁺, Al³⁺: N³⁻ is the largest and Al³⁺ is the smallest.',
+          'Down a group, ions of the same charge get larger (more energy levels).'
+        ] },
+        { t: 'diagram', id: 'u3-ion-sizes', caption: 'Atoms (amber) and their ions (blue for cations, pink for anions), drawn to the same scale. Sodium and magnesium lose their whole third shell and shrink a lot; chlorine and oxygen gain electrons and grow.', svg: ionSizes },
+        { t: 'table', caption: 'Isoelectronic ions with 10 electrons, smallest to largest', head: ['Ion', MG.fm('Al^3+'), MG.fm('Mg^2+'), MG.fm('Na^+'), MG.fm('F^-'), MG.fm('O^2-'), MG.fm('N^3-')], rows: [['Protons', '13', '12', '11', '9', '8', '7'], ['Radius (pm)', '54', '72', '102', '133', '140', '146']], rowHead: true, note: 'The radius gets larger as the number of protons gets smaller.' },
+        { t: 'warn', items: ['Do not say that Mg²⁺ is bigger than Mg because it has "more positive charge". Positive charge means <b>fewer</b> electrons.', 'Do not compare ions of different electron counts using only protons. Compare isoelectronic ions by protons; otherwise count energy levels first.'] }
+      ] },
+      { title: 'Electronegativity', blocks: [
+        { t: 'rule', title: 'Definition', html: '<b>Electronegativity</b> is how strongly an atom <b>attracts the shared electrons</b> in a chemical bond. It has no units (the Pauling scale runs to 3.98 for fluorine).' },
+        { t: 'key', title: 'Key ideas: electronegativity trend', items: [
+          '<b>Increases across a period</b> (left to right): more protons in the same shell give a higher effective nuclear charge, so the nucleus pulls bonding electrons harder.',
+          '<b>Decreases down a group</b>: more energy levels put the bonding electrons farther from the nucleus and shield them, so the attraction (Coulomb\'s law) is weaker.',
+          '<b>Fluorine is the most electronegative element</b> (3.98), then oxygen (3.44), nitrogen and chlorine (about 3.0). Francium and cesium are among the lowest.',
+          'Noble gases are usually left out because they hardly form bonds.'
+        ] },
+        { t: 'diagram', id: 'u3-en-bars', caption: 'Pauling electronegativity values: rising across period 2 from lithium to fluorine, and falling from fluorine down to iodine.', svg: enBars },
+        { t: 'tip', items: ['Ionization energy, electronegativity and the "opposite" of atomic radius all follow the same pattern: bigger toward the <b>upper right</b>. Learn it once and justify it with Coulomb\'s law each time.'] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Rank isoelectronic ions', problem: 'Rank N³⁻, Mg²⁺, F⁻ and Na⁺ from smallest to largest radius. Justify your answer.', steps: [
+          { h: 'Count electrons', html: 'N³⁻: 7 + 3 = ' + MG.n('10') + '. Mg²⁺: 12 − 2 = ' + MG.n('10') + '. F⁻: 9 + 1 = ' + MG.n('10') + '. Na⁺: 11 − 1 = ' + MG.n('10') + '. All isoelectronic.' },
+          { h: 'Count protons', html: 'Mg²⁺ ' + MG.g('12') + ', Na⁺ ' + MG.g('11') + ', F⁻ ' + MG.g('9') + ', N³⁻ ' + MG.g('7') + '.' },
+          { h: 'Apply the rule', html: 'Same electrons, so more protons means a stronger pull and a smaller ion: ' + MG.f('Mg²⁺ < Na⁺ < F⁻ < N³⁻') + '.' },
+          { h: 'Justify', html: 'All four ions have the same electron configuration (1s² 2s² 2p⁶), so the same shielding and energy levels. Mg²⁺ has the largest nuclear charge, so by Coulomb\'s law it attracts the electrons most strongly and has the smallest radius.' }
+        ], answer: 'Mg²⁺ < Na⁺ < F⁻ < N³⁻ (72, 102, 133, 146 pm).' },
+        { t: 'example', title: 'Atoms and ions together', problem: 'Rank Na, Na⁺, Mg and Mg²⁺ from smallest to largest.', steps: [
+          { h: 'Atoms first', html: 'Na and Mg are in period 3. Mg has one more proton, so ' + MG.n('Mg < Na') + '.' },
+          { h: 'Ions', html: 'Both lose their third shell. Na⁺ and Mg²⁺ are isoelectronic with neon: Mg²⁺ has more protons, so ' + MG.n('Mg²⁺ < Na⁺') + '.' },
+          { h: 'Ions versus atoms', html: 'Each ion has only 2 energy levels, but each atom has 3, so both ions are smaller than both atoms.' },
+          { h: 'Answer', html: MG.f('Mg²⁺ < Na⁺ < Mg < Na') + '.' }
+        ], answer: 'Mg²⁺ < Na⁺ < Mg < Na (72, 102, 150, 180 pm).' },
+        { t: 'example', title: 'Rank electronegativity', problem: 'Rank Mg, Cl, F and Si from lowest to highest electronegativity.', steps: [
+          { h: 'Period 3 elements', html: 'Mg (group 2), Si (group 14) and Cl (group 17): electronegativity increases left to right, so ' + MG.n('Mg < Si < Cl') + '.' },
+          { h: 'Place F', html: 'F is directly above Cl in group 17. Electronegativity decreases down a group, so ' + MG.n('Cl < F') + '.' },
+          { h: 'Answer', html: MG.f('Mg < Si < Cl < F') + ' (1.31, 1.90, 3.16, 3.98).', why: 'Fewer energy levels and more protons mean the nucleus pulls bonding electrons the hardest.' }
+        ], answer: 'Mg < Si < Cl < F.' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Ion size explorer', desc: 'Choose a family of ions. Blue bars are cations and pink bars are anions. Under each ion you can see the number of protons.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' });
+            const draw = (k) => { out.innerHTML = seriesSvg(k); info.innerHTML = SERIES[k][2] === 'iso' ? '<p><b>' + SERIES[k][0] + '.</b> The electron count is the same for every ion, so the only thing that changes is the number of protons. <b>More protons pull the same electrons in harder, so the radius shrinks</b> as the proton count goes up.</p>' : '<p><b>' + SERIES[k][0] + '.</b> Each step down the group adds an energy level, so the outer electrons are farther from the nucleus and the ion is larger.</p>'; };
+            root.appendChild(ctl.row(ctl.select('Family', Object.keys(SERIES).map((k) => ({ v: k, t: SERIES[k][0] })), 'ne', (v) => draw(v)))); root.appendChild(out); root.appendChild(info); draw('ne');
+          },
+          states: [{ name: 'Ne series', set(r) { setSel(r, 'ne'); } }, { name: 'Ar series', set(r) { setSel(r, 'ar'); } }, { name: 'Kr series', set(r) { setSel(r, 'kr'); } }, { name: 'group 1', set(r) { setSel(r, 'g1'); } }, { name: 'halides', set(r) { setSel(r, 'g17'); } }] },
+        { t: 'check', q: 'Which is larger, Cl or Cl⁻?', choices: ['Cl, because it has more electrons', 'Cl⁻, because the same number of protons holds more electrons that repel each other', 'They are the same size', 'Cl, because it has more protons'], answer: 1, why: 'Cl⁻ has 18 electrons and 17 protons. The extra electron adds repulsion and the nucleus pulls each electron less strongly, so the ion is larger.', explain: ['Cl has fewer electrons (17), not more.', null, 'Adding an electron changes the radius.', 'Both have 17 protons.'] },
+        { t: 'check', q: 'Which list ranks Rb⁺, Br⁻, Se²⁻ and Sr²⁺ from smallest to largest?', choices: ['Sr²⁺ < Rb⁺ < Br⁻ < Se²⁻', 'Se²⁻ < Br⁻ < Rb⁺ < Sr²⁺', 'Rb⁺ < Sr²⁺ < Se²⁻ < Br⁻', 'Br⁻ < Se²⁻ < Sr²⁺ < Rb⁺'], answer: 0, why: 'All have 36 electrons (isoelectronic with Kr). The proton counts are Sr 38, Rb 37, Br 35, Se 34, so the radius grows as protons decrease.' },
+        { t: 'check', q: 'Which element has the highest electronegativity?', choices: ['Cesium', 'Selenium', 'Chlorine', 'Calcium'], answer: 2, why: 'Chlorine is far up and to the right. Electronegativity increases across a period and decreases down a group.' },
+        { t: 'drill', title: 'Largest or smallest isoelectronic ion', make: ionDrill },
+        { t: 'drill', title: 'Highest electronegativity', make: enDrill }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2,T3,T4,T5,T6,T7,T8];
 
   MG.registerUnit({
     id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',
     tagline: 'Where the electrons are decides how atoms behave, and the periodic trends are Coulomb\'s law in action.',
-    skills: [],
+    skills: [
+      'Draw Bohr models (nucleus with protons, shells of 2, 8, 8 ...) and count valence electrons',
+      'Explain how an electron falling to a lower energy level emits light',
+      'Write full and condensed electron configurations for elements 1 to 56, including the Cr and Cu exceptions',
+      'Draw orbital diagrams using the aufbau principle, Hund\'s rule and the Pauli exclusion principle, and count unpaired electrons',
+      'Write configurations of cations and anions and identify isoelectronic species',
+      'Use Coulomb\'s law, effective nuclear charge and shielding to justify periodic trends',
+      'Rank atoms and ions by radius, ionization energy and electronegativity, with a full justification',
+      'Use successive ionization energies to find the number of valence electrons and identify an element'
+    ],
     topics: TOPICS
   });
 })();

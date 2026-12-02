@@ -118,7 +118,7 @@
 
   /* the staircase picture: every element from H to Ba as a small tile */
   function whereDiagram() {
-    const P = 37, T = 32, L0 = 30, TOP = 30, gap = 5, W = 700, H = 32 + 6 * 37 + 78;
+    const P = 37, T = 32, L0 = 30, TOP = 30, gap = 5, W = 700, H = 296;
     const b = SV.make(W, H, { title: 'Where things are on the periodic table', desc: 'Elements 1 to 56 colored by family with the metal and nonmetal staircase line' });
     const X = (c) => L0 + (c - 1) * P, Y = (r) => TOP + (r - 1) * T;
     for (let g = 1; g <= 18; g++) b.text(X(g) + P / 2, TOP - 10, String(g), { size: 12, fill: C.muted });
@@ -128,11 +128,9 @@
       b.text(X(e.group) + P / 2, Y(e.period) + T / 2 + 4, e.sym, { size: 12, fill: '#162033', weight: 700 });
     });
     b.poly([[X(13), Y(2)], [X(13), Y(3)], [X(14), Y(3)], [X(14), Y(5)], [X(15), Y(5)], [X(15), Y(6)], [X(17), Y(6)]], { stroke: '#c2255c', sw: 3 });
-    b.text(X(3) + 4, Y(1) + 14, 'Metals: left of the staircase', { size: 13, anchor: 'start', weight: 700 });
-    b.text(X(3) + 4, Y(1) + 34, '(about 75% of all elements)', { size: 12, anchor: 'start', fill: C.muted });
-    b.text(X(6) + 4, Y(3) + 14, 'Staircase line', { size: 13, anchor: 'start', fill: '#c2255c', weight: 700 });
-    b.text(X(6) + 4, Y(3) + 33, 'Metalloids touch it (B, Si, Ge, As, Sb, Te)', { size: 12, anchor: 'start', fill: C.muted });
-    b.text(X(6) + 4, Y(2) + 14, 'Nonmetals: right of it, plus H', { size: 13, anchor: 'start', weight: 700 });
+    b.text(X(3) + 8, Y(1) + 21, 'Metals: left of the staircase', { size: 13, anchor: 'start', weight: 700 });
+    b.text(X(3) + 8, Y(2) + 21, 'Nonmetals: right of it, plus hydrogen', { size: 13, anchor: 'start', weight: 700 });
+    b.text(X(3) + 8, Y(3) + 21, 'Pink staircase: metalloids sit on it', { size: 13, anchor: 'start', fill: '#c2255c', weight: 700 });
     const ly = TOP + 6 * T + 24; let x = L0, y = ly;
     KINDS.forEach((k) => {
       const w = SV.tw(KIND_NAME[k], 12) + 30;

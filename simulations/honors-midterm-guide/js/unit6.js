@@ -31,13 +31,13 @@
   /* A dimensional-analysis plan.  from/to are 'g', 'mol', 'L', 'part' (particles of the substance) or 'atoms' (atoms of element el inside the substance). */
   function plan(Fm, from, to, el) {
     const P = parse(Fm), M = CH.molarMass(P), word = CH.particleWord(P), sub = el ? P.counts[el] : 1, uF = fm(Fm), Ms = m2(M), sM = CH.sigFigs(Ms);
-    const U = { g: 'g ' + uF, mol: 'mol ' + uF, L: 'L ' + uF, part: word + ' ' + uF, atoms: 'atoms ' + (el || '') };
+    const U = { g: 'g ' + uF, mol: 'mol ' + uF, L: 'L ' + uF, part: word + ' ' + uF, atoms: 'atoms ' + (el || '') }, U1 = CH.particleSingular(word) + ' ' + uF;
     const mk = (nn, d, tv, tu, bv, bu, sf, says, kind) => ({ n: nn, d, tv, tu, bv, bu, sf, says, kind: kind || 'k' });
     const into = {
       g: [mk(1, M, '1', U.mol, Ms, U.g, sM, '1 mol of ' + uF + ' = ' + Ms + ' g (the molar mass)')],
       L: [mk(1, VM, '1', U.mol, '22.4', U.L, 3, '1 mol of any gas at STP = 22.4 L')],
       part: [mk(1, NA, '1', U.mol, NAs, U.part, 4, '1 mol = ' + NAs + ' particles')],
-      atoms: [mk(1, sub, '1', U.part, String(sub), U.atoms, 99, 'each ' + CH.particleSingular(word) + ' of ' + uF + ' holds ' + sub + ' atom(s) of ' + el, 'n'),
+      atoms: [mk(1, sub, '1', U1, String(sub), U.atoms, 99, 'each ' + CH.particleSingular(word) + ' of ' + uF + ' holds ' + sub + ' atom(s) of ' + el, 'n'),
         mk(1, NA, '1', U.mol, NAs, U.part, 4, '1 mol = ' + NAs + ' particles')],
       mol: []
     };
@@ -46,7 +46,7 @@
       L: [mk(VM, 1, '22.4', U.L, '1', U.mol, 3, '1 mol of any gas at STP = 22.4 L')],
       part: [mk(NA, 1, NAs, U.part, '1', U.mol, 4, '1 mol = ' + NAs + ' particles')],
       atoms: [mk(NA, 1, NAs, U.part, '1', U.mol, 4, '1 mol = ' + NAs + ' particles'),
-        mk(sub, 1, String(sub), U.atoms, '1', U.part, 99, 'each ' + CH.particleSingular(word) + ' of ' + uF + ' holds ' + sub + ' atom(s) of ' + el, 'n')],
+        mk(sub, 1, String(sub), U.atoms, '1', U1, 99, 'each ' + CH.particleSingular(word) + ' of ' + uF + ' holds ' + sub + ' atom(s) of ' + el, 'n')],
       mol: []
     };
     const facts = from === to ? [] : into[from].concat(outof[to]);
@@ -143,7 +143,7 @@
       b.line(x + bw / 2, 56, x + bw / 2, 84, { arrow: 'end', stroke: SV.C.muted });
       b.rect(x, 84, bw, 92, { fill: SV.C.panel2, stroke: SV.C.ink, sw: 1.5, rx: 6 });
       b.text(x + bw / 2, 106, el + '  (' + EL[el].name + ')', { size: 13, weight: 700 });
-      b.text(x + bw / 2, 128, expr + ' atoms', { size: 13 });
+      b.text(x + bw / 2, 128, expr + (total === 1 ? ' atom' : ' atoms'), { size: 13 });
       b.text(x + bw / 2, 150, total + ' × ' + m2(r.atomic), { size: 13 });
       b.text(x + bw / 2, 168, '= ' + m2(r.sub) + ' g', { size: 13, weight: 700, fill: SV.C.f });
       b.line(x + bw / 2, 176, x + bw / 2, 204, { arrow: 'end', stroke: SV.C.muted });
@@ -157,15 +157,15 @@
     b.text(360, 24, 'MOLE TOWN: every trip passes through the mole', { size: 15, weight: 700 });
     b.box(10, 95, 120, 70, 'Mass\n(grams)', { size: 15 });
     b.box(300, 95, 120, 70, 'MOLES', { size: 18, fill: SV.C.panel, stroke: SV.C.f, sw: 3 });
-    b.box(590, 95, 120, 70, 'Particles\n(atoms, molecules,\nformula units)', { size: 13 });
+    b.box(580, 95, 135, 70, 'Particles\n(atoms, molecules,\nformula units)', { size: 13 });
     b.box(300, 235, 120, 60, 'Volume\n(L of gas, STP)', { size: 14 });
     b.line(130, 130, 300, 130, { arrow: 'both', stroke: SV.C.f, sw: 2 });
-    b.line(420, 130, 590, 130, { arrow: 'both', stroke: SV.C.f, sw: 2 });
+    b.line(420, 130, 580, 130, { arrow: 'both', stroke: SV.C.f, sw: 2 });
     b.line(360, 165, 360, 235, { arrow: 'both', stroke: SV.C.f, sw: 2 });
     b.text(215, 108, '1 mol = molar mass (g)', { size: 12, weight: 600 });
     b.text(215, 152, 'g → mol: ÷ molar mass', { size: 12 }); b.text(215, 168, 'mol → g: × molar mass', { size: 12 });
-    b.text(505, 94, '1 mol =', { size: 12, weight: 600 }); b.text(505, 110, '6.022 × 10^{23} particles', { size: 12, weight: 600 });
-    b.text(505, 152, 'mol → particles: ×', { size: 12 }); b.text(505, 168, 'particles → mol: ÷', { size: 12 });
+    b.text(500, 94, '1 mol =', { size: 12, weight: 600 }); b.text(500, 110, '6.022 × 10^{23} particles', { size: 12, weight: 600 });
+    b.text(500, 152, 'mol → particles: ×', { size: 12 }); b.text(500, 168, 'particles → mol: ÷', { size: 12 });
     b.text(348, 194, '1 mol = 22.4 L', { size: 12, weight: 600, anchor: 'end' }); b.text(348, 210, '(gas at STP)', { size: 12, anchor: 'end' });
     b.text(372, 194, 'mol → L: × 22.4', { size: 12, anchor: 'start' }); b.text(372, 210, 'L → mol: ÷ 22.4', { size: 12, anchor: 'start' });
     return b.html();
@@ -180,7 +180,7 @@
     let x = x0;
     c.rows.forEach((r, i) => {
       const w = r.pct / 100 * bw;
-      b.rect(x, top, w, bh, { fill: cols[i % cols.length], stroke: SV.C.panel, sw: 1 });
+      b.rect(x, top, w - 3, bh, { fill: cols[i % cols.length], stroke: SV.C.ink, sw: 1 });
       x += w;
     });
     b.text(x0, top + bh + 16, '0%', { size: 12, anchor: 'start', fill: SV.C.muted }); b.text(x0 + bw, top + bh + 16, '100%', { size: 12, anchor: 'end', fill: SV.C.muted });
@@ -456,7 +456,7 @@
   const exBack = (() => {
     const N = 3.01e22, mol = N / NA;
     return { t: 'example', title: 'From particles back to moles', problem: 'A drop of water holds ' + g(F(N, 3)) + ' molecules of ' + fm('H2O') + '. How many moles is that?',
-      steps: [step('Divide by Avogadro\'s number', F(N, 3) + ' molecules ÷ ' + k(NAs) + ' molecules/mol = ' + f(F(mol, 3)) + ' mol.', 'A number much smaller than 6.022 × 10²³ must be a small fraction of a mole. Check: 3 × 10²² is about 1/20 of 6 × 10²³, so about 0.05 mol.')],
+      steps: [step('Estimate', '3 × 10²² is about 1/20 of 6 × 10²³, so the answer should be about 0.05 mol.', 'A number much smaller than 6.022 × 10²³ must be a small fraction of a mole.'), step('Divide by Avogadro\'s number', F(N, 3) + ' molecules ÷ ' + k(NAs) + ' molecules/mol = ' + f(F(mol, 3)) + ' mol.')],
       answer: F(mol, 3) + ' mol.' };
   })();
 

@@ -384,7 +384,87 @@
       ] }
     ]
   };
-  const TOPICS = [T1,T2];
+
+  /* =====================================================  TOPIC 3: orbital diagrams  ===================================================== */
+  const unpaired = (z, ch) => E.orbitals(z, ch || 0).reduce((t, o) => t + o.boxes.filter((x) => x === 1).length, 0);
+  function miniOrb(label, boxes, caption) {
+    const W = Math.max(200, boxes.length * 34 + 60), b = SV.make(W, 70, { title: 'Orbital diagram ' + label, desc: caption || 'Boxes and arrows' });
+    orbRow(b, (W - boxes.length * 34) / 2, 12, label, boxes, { bw: 34 }); return b.html();
+  }
+  function rulesDiagram() {
+    const b = SV.make(720, 300, { title: 'Hund and Pauli: right and wrong', desc: 'Orbital diagrams that obey or break Hund\'s rule and the Pauli exclusion principle' });
+    const rows = [
+      ['N  2p^{3}', [1, 1, 1], true, 'One in each box first, all spins the same (Hund).'],
+      ['N  2p^{3}', [2, 1, 0], false, 'Paired up before every box had one (breaks Hund).'],
+      ['N  2p^{3}', [1, 1, 'd'], false, 'Spins in separate boxes must match (breaks Hund).'],
+      ['O  2p^{4}', [2, 1, 1], true, 'The 4th electron pairs up, spin opposite.'],
+      ['Be  2s^{2}', ['uu'], false, 'Two in one box must have opposite spins (Pauli).']
+    ];
+    rows.forEach((r, i) => {
+      const y = 16 + i * 55; b.text(20, y + 20, r[0], { anchor: 'start', size: 14, weight: 700 });
+      orbRow(b, 130, y, '', r[1], { bw: 34 });
+      const tag = r[2] ? 'Correct.' : 'Wrong.'; b.text(262, y + 20, tag, { anchor: 'start', size: 14, weight: 700, fill: r[2] ? C.good : C.bad });
+      b.text(262 + tw(tag, 14, 700) + 8, y + 20, r[3], { anchor: 'start', size: 13 });
+    });
+    return b.html();
+  }
+
+  const T3 = {
+    id: 'u3-orbital', title: 'Orbital diagrams and filling rules', summary: 'Boxes and arrows, Pauli, Hund, unpaired electrons and magnetism.',
+    sections: [
+      { title: 'Learn it', blocks: [
+        { t: 'p', html: 'An <b>orbital</b> is a region of space where an electron is likely to be found, and it can hold <b>at most 2 electrons</b>. In an <b>orbital diagram</b> each orbital is a <b>box</b> and each electron is an <b>arrow</b>. The arrow direction (↑ or ↓) shows the electron\'s <b>spin</b>. An s subshell has 1 box, p has 3, d has 5, and f has 7.' },
+        { t: 'key', title: 'Key ideas: the three filling rules', items: [
+          '<b>Aufbau principle:</b> fill the lowest-energy subshell first (1s, 2s, 2p, 3s, 3p, 4s, 3d …).',
+          '<b>Pauli exclusion principle:</b> an orbital holds at most 2 electrons, and if there are 2 they have <b>opposite spins</b> (one ↑, one ↓).',
+          '<b>Hund\'s rule:</b> in a subshell with several boxes, put <b>one electron in each box first</b> (all spinning the same way, ↑), and only then pair them up.',
+          'An electron alone in a box is <b>unpaired</b>. An atom with unpaired electrons is <b>paramagnetic</b> (attracted to a magnet). If every electron is paired it is <b>diamagnetic</b> (weakly repelled).'
+        ] },
+        { t: 'diagram', id: 'u3-rules', caption: 'Following and breaking the rules. Blue arrows are spin up and pink arrows are spin down. Think of a bus: people sit alone in every seat before anyone sits with a partner.', svg: rulesDiagram },
+        { t: 'warn', items: ['<b>Pairing before every box has one</b> is the most common mistake (carbon is 2p: ↑ ↑ _, not ↑↓ _ _).', 'Two arrows in the same box must point in opposite directions.', 'Write arrows in the same direction for the single electrons (all ↑).'] }
+      ] },
+      { title: 'Worked examples', blocks: [
+        { t: 'example', title: 'Draw the orbital diagram of silicon', problem: 'Draw the orbital diagram for silicon (Z = 14).', steps: [
+          { h: 'Configuration first', html: '1s² 2s² 2p⁶ 3s² 3p² (2 + 2 + 6 + 2 + 2 = ' + MG.n('14') + ').' },
+          { h: 'Boxes and arrows', html: 'Full subshells have every box paired. The two 3p electrons go in <b>separate boxes</b> with the same spin (Hund\'s rule), leaving the third box empty.', why: 'Pairing them in one box would put them closer together and costs extra energy.' },
+          { h: 'The finished diagram', html: '<div class="dg">' + orbSvg(14) + '</div>' }
+        ], answer: 'Two unpaired electrons in 3p (↑ ↑ _), so silicon is paramagnetic.' },
+        { t: 'example', title: 'Count unpaired electrons in iron', problem: 'How many unpaired electrons does an iron atom have? Is it paramagnetic?', steps: [
+          { h: 'Configuration', html: '[Ar] 4s² 3d⁶. Only the 3d subshell is partly full.' },
+          { h: 'Place six electrons in five boxes', html: 'Five go in the five boxes (↑ each), then the sixth pairs up with the first: ↑↓, ↑, ↑, ↑, ↑.' },
+          { h: 'Count', html: 'Four boxes have a single arrow: ' + MG.f('4 unpaired electrons') + '. Any unpaired electron means paramagnetic.' },
+          { h: 'Diagram', html: '<div class="dg">' + miniOrb('3d^{6}', [2, 1, 1, 1, 1]) + '</div>' }
+        ], answer: '4 unpaired electrons; iron is paramagnetic.' },
+        { t: 'example', title: 'Find the error', problem: 'A student draws the 3p subshell of sulfur as shown below. What is wrong, and what is the correct diagram?', steps: [
+          { h: 'The student\'s drawing', html: '<div class="dg">' + miniOrb('3p^{4} (wrong)', [2, 2, 0]) + '</div>' },
+          { h: 'Count electrons', html: 'Sulfur has 6 valence electrons: 3s² and ' + MG.n('3p⁴') + '. Four electrons in the drawing is right.' },
+          { h: 'Apply Hund\'s rule', html: 'The student paired electrons in two boxes while the third box is empty. Every box must get one electron first, and only the fourth electron pairs up.' },
+          { h: 'Correct diagram', html: '<div class="dg">' + miniOrb('3p^{4} (correct)', [2, 1, 1]) + '</div>' }
+        ], answer: 'Hund\'s rule was broken. Correct: ↑↓ ↑ ↑, which has 2 unpaired electrons.' }
+      ] },
+      { title: 'Practice', blocks: [
+        { t: 'widget', title: 'Orbital diagram drawer', desc: 'Pick an element from 1 to 36. Subshells are drawn in filling order (4s before 3d). Blue arrows are spin up, pink are spin down.',
+          build(root, MG) {
+            const { h, ctl } = MG, out = h('div', { class: 'dg' }), info = h('div', { class: 'note' });
+            const draw = (z) => {
+              const e = el(z), u = unpaired(z);
+              out.innerHTML = orbSvg(z, 0, { w: 660, h: 84 });
+              info.innerHTML = '<p><b>' + e.name + '</b>: ' + cfg(E.configStr(z)) + '</p><p>Unpaired electrons: <b>' + u + '</b> &rarr; ' + (u ? '<b>paramagnetic</b> (attracted to a magnet)' : '<b>diamagnetic</b> (every electron is paired)') + '.</p>' +
+                (z === 24 || z === 29 ? '<p><b>Exception:</b> one 4s electron moved into 3d.</p>' : '');
+            };
+            root.appendChild(ctl.row(ctl.select('Element', E.list.filter((e) => e.z <= 36).map((e) => ({ v: e.z, t: e.z + '  ' + e.sym + ' (' + e.name + ')' })), 7, (v) => draw(+v))));
+            root.appendChild(out); root.appendChild(info); draw(7);
+          },
+          states: [{ name: 'H', set(r) { setSel(r, 1); } }, { name: 'Fe', set(r) { setSel(r, 26); } }, { name: 'Cr', set(r) { setSel(r, 24); } }, { name: 'Kr', set(r) { setSel(r, 36); } }, { name: 'Zn', set(r) { setSel(r, 30); } }] },
+        { t: 'check', q: 'Which statement is <b>Hund\'s rule</b>?', choices: ['An orbital holds at most two electrons with opposite spins', 'Electrons fill the lowest-energy subshell first', 'Electrons occupy empty orbitals of a subshell singly (same spin) before pairing', 'Electrons in the same atom cannot have the same energy'], answer: 2, why: 'Hund\'s rule is about boxes in the same subshell: one electron each first, then pair up.', explain: ['That is the Pauli exclusion principle.', 'That is the aufbau principle.', null, 'Electrons in one subshell do have the same energy.'] },
+        { t: 'check', q: 'How many unpaired electrons does a nitrogen atom have?', choices: ['0', '1', '3', '5'], answer: 2, why: 'N is 1s² 2s² 2p³. The three 2p electrons are each alone in a box (↑ ↑ ↑).' },
+        { t: 'check', q: 'Which atom is diamagnetic?', choices: ['Oxygen', 'Magnesium', 'Chlorine', 'Manganese'], answer: 1, why: 'Mg is 1s² 2s² 2p⁶ 3s² and every electron is paired. O has 2, Cl has 1 and Mn has 5 unpaired electrons.' },
+        { t: 'drill', title: 'Count the unpaired electrons', make: (R) => { const z = R.pick([3, 5, 6, 7, 8, 9, 11, 13, 14, 15, 16, 17, 19, 21, 22, 23, 25, 26, 27, 28, 30, 31, 32, 33, 34, 35]), e = el(z), u = unpaired(z);
+          return { q: 'How many <b>unpaired</b> electrons are in a neutral ' + e.name + ' atom (Z = ' + z + ')?', ans: u, hint: 'Write the outer configuration, draw boxes, and put one electron in each box before pairing.', show: 'Configuration: <b>' + E.configStr(z, { condensed: true }) + '</b>. Applying Hund\'s rule, there are <b>' + u + '</b> unpaired electron' + (u === 1 ? '' : 's') + '.' }; } }
+      ] }
+    ]
+  };
+  const TOPICS = [T1,T2,T3];
 
   MG.registerUnit({
     id: 'u3', num: 3, short: 'Electrons', title: 'Electrons and the Periodic Table', color: '#7a4fb0',

@@ -165,7 +165,7 @@ function selectTool() {
   function applyResize(p) {
     const { anchor: a, mine, uniform } = drag;
     let sx = (p.x - a.x) / ((mine.x - a.x) || 1), sy = (p.y - a.y) / ((mine.y - a.y) || 1);
-    if (uniform) { const k = Math.max(0.05, (Math.abs(sx) + Math.abs(sy)) / 2); sx = sy = k; }
+    if (uniform) { const k = Math.max(0.05, Math.abs(sx - 1) > Math.abs(sy - 1) ? Math.abs(sx) : Math.abs(sy)); sx = sy = k; }   // follow whichever way you drag
     selection.items.forEach((s, i) => {
       const o = drag.origs[i], it = s.it;
       if (s.k === 'stroke') { transformStroke(it, o.pts, (x, y) => [a.x + (x - a.x) * sx, a.y + (y - a.y) * sy]); return; }
@@ -285,7 +285,7 @@ export function beginTextEdit(obj, { isNew = false, arr, dirty } = {}) {
   const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   el.addEventListener('blur', onBlur); el.addEventListener('keydown', onKey);
-  document.execCommand('styleWithCSS', false, true);
+  document.execCommand('styleWithCSS', false, false);   // ask for plain <b>, <i>, <sub>, <sup>, <font color> tags
   emit('text-edit', { obj, el });
 }
 const onBlur = () => setTimeout(() => { if (editing && document.activeElement !== editing.el && !document.activeElement?.closest?.('.format-bar')) finishTextEdit(); }, 0);

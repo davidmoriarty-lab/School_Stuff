@@ -345,7 +345,10 @@ export async function pickFolderFlow() {
     const r = await storage.pickFolder();
     toast(r.hadData ? `Now using "${r.name}". Existing notes found there were loaded.` : `Saving to "${r.name}". ${r.copied ? `Moved ${r.copied} files into it.` : ''}`, 5000);
     emit('library-reload');
-  } catch (e) { if (e.name !== 'AbortError') toast(e.message || String(e), 7000); }
+  } catch (e) {
+    if (e.name === 'AbortError') return;   // you pressed Cancel
+    toast(e.name === 'SecurityError' ? 'Chrome would not allow that folder (it will not let apps use Desktop, Documents, Downloads or system folders directly). Make a new folder inside Documents, for example "Interactive Notes Data", and pick that.' : (e.message || String(e)), 12000);
+  }
 }
 
 // ============ keyboard / paste / drop ============

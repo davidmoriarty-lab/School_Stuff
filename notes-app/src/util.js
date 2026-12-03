@@ -36,7 +36,8 @@ export function toast(msg, ms = 2600) {
   if (!box) { box = h('div', { id: 'toasts' }); document.body.append(box); }
   const t = h('div', { class: 'toast' }, msg);
   box.append(t);
-  setTimeout(() => t.remove(), ms);
+  const timer = setTimeout(() => t.remove(), ms);
+  return () => { clearTimeout(timer); t.remove(); };   // call the returned function to dismiss early
 }
 
 export function download(blob, name) {

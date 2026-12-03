@@ -161,8 +161,9 @@ export function movePage(dir) {
 }
 
 export async function importPagesIntoNote(files) {
-  const status = toast('Importing pages...', 60000);
-  const { pages, searchText } = await pagesFromFiles(files, (n, t) => { document.title = `Importing ${n}/${t}...`; });
+  const dismiss = toast('Importing pages...', 120000);
+  let res; try { res = await pagesFromFiles(files, (n, t) => { document.title = `Importing ${n}/${t}...`; }); } catch (e) { dismiss(); document.title = 'Interactive Notes'; toast('Import failed: ' + e.message, 8000); return; }
+  const { pages, searchText } = res; dismiss();
   document.title = 'Interactive Notes';
   if (!pages.length) { toast('Nothing to import (use PDF or image files).'); return; }
   const at = S.pageIndex + 1;

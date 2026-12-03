@@ -32,7 +32,7 @@ export function renderBanner() {
     bannerEl.append(h('div', { class: 'banner warn' }, h('span', {}, `Your save folder "${storage.needsPermission.name}" needs permission again (Chrome asks once per visit).`),
       h('button', { class: 'btn primary', onclick: async () => { if (await storage.reconnect()) { toast('Reconnected.'); emit('library-reload'); } else toast('Permission was not granted.'); } }, 'Reconnect folder')));
   } else if (!storage.isFolder) {
-    bannerEl.append(h('div', { class: 'banner' }, h('span', {}, 'Your notes are saved inside the browser right now. Choose a folder on your computer so they are real files you can back up and move.'),
+    bannerEl.append(h('div', { class: 'banner' }, h('span', {}, 'Your notes are saved inside the browser right now. Choose a folder on your computer so they are real files you can back up and move. Make a new empty folder first (for example "Interactive Notes Data"): Chrome will not let an app use Desktop, Documents or Downloads themselves.'),
       h('button', { class: 'btn primary', onclick: pickFolderFlow }, 'Choose save folder')));
   } else bannerEl.append(h('div', { class: 'banner ok' }, `Saving to folder "${storage.folderName}" on this computer.`));
 }
@@ -106,13 +106,13 @@ function newNotesDialog() {
 async function importPdfAsNotes() {
   const files = await pickFiles('.pdf,application/pdf,image/*', true);
   if (!files.length) return;
-  const t = toast('Importing… large PDFs take a little while.', 120000);
+  const dismiss = toast('Importing… large PDFs take a little while.', 120000);
   try {
     const { pages, searchText } = await pagesFromFiles(files, (n, tot) => { document.title = `Importing ${n}/${tot}…`; });
-    document.title = 'Interactive Notes';
+    document.title = 'Interactive Notes'; dismiss();
     if (!pages.length) { toast('No PDF or image pages were found.'); return; }
     const title = files[0].name.replace(/\.[^.]+$/, '');
     const note = await createNote({ title, pages, searchText });
     emit('open-note', note.id);
-  } catch (e) { console.error(e); document.title = 'Interactive Notes'; toast('Import failed: ' + e.message, 8000); }
+  } catch (e) { console.error(e); dismiss(); document.title = 'Interactive Notes'; toast('Import failed: ' + e.message, 8000); }
 }

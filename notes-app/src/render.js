@@ -25,7 +25,10 @@ export function sanitize(html) {
       if (n.nodeType === 3) dst.append(n.textContent);
       else if (n.nodeType === 1) {
         if (!TAGS.has(n.tagName)) { walk(n, dst); continue; }   // unknown tag: keep its text, drop the tag
-        const c = document.createElement(n.tagName);
+        // A subscript/superscript written as a style (what some pastes and some browsers produce) becomes a real <sub>/<sup>,
+        // so formulas like H2O and 10^23 survive. (Chemistry notes depend on this.)
+        const va = /vertical-align:\s*(sub|super)/i.exec(n.getAttribute('style') || '');
+        const c = document.createElement(va ? (va[1].toLowerCase() === 'sub' ? 'SUB' : 'SUP') : n.tagName);
         if (n.tagName === 'FONT') { if (n.color) c.setAttribute('color', n.color); if (n.size) c.setAttribute('size', n.size); }
         const st = (n.getAttribute('style') || '').split(';').map(s => s.trim()).filter(Boolean)
           .filter(s => STYLE_OK.test(s.split(':')[0].trim()) && !/url\(|expression|javascript/i.test(s));

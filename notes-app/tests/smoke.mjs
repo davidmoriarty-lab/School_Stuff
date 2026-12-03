@@ -1,0 +1,20 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const url = 'file://' + process.cwd() + '/index.html';
+const shots = process.env.SHOTS || '/tmp/claude-0/s/820941413703/scratchpad/shots';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', m => { if (['error', 'warning'].includes(m.type())) errors.push(m.type() + ': ' + m.text()); });
+page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
+await page.goto(url); await page.waitForTimeout(600);
+await page.screenshot({ path: shots + '/01-home.png' });
+console.log('home loaded; classes/notes:', await page.evaluate(() => [window.__notes?.S.lib.classes.length, window.__notes?.S.lib.notes.length]));
+// create notes
+await page.click('text=＋ New notes'); await page.fill('.modal input[type=text]', 'Unit 5 Test'); await page.click('.modal .btn.primary'); await page.waitForTimeout(800);
+console.log('editor open, view =', await page.evaluate(() => document.body.dataset.view), 'pages =', await page.evaluate(() => __notes.S.note.pages.length));
+await page.screenshot({ path: shots + '/02-editor.png' });
+console.log('ERRORS so far:', errors);
+await browser.close();

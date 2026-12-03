@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gas Laws: Particle Box</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;font:14px "Segoe UI",system-ui,sans-serif;background:#fff;color:#0f172a}
+  body{display:flex;flex-direction:column}
+  canvas{flex:1;min-height:0;width:100%;object-fit:contain;background:#f8fafc}
+  .ctl{display:flex;gap:18px;flex-wrap:wrap;padding:8px 12px;background:#e2e8f0;align-items:center}
+  .ctl label{display:flex;align-items:center;gap:8px;font-weight:600}.ctl input{width:150px}
+  .ctl b{min-width:48px;display:inline-block;font-variant-numeric:tabular-nums}
+  button{padding:5px 12px;border-radius:7px;border:1px solid #94a3b8;background:#fff}
+</style></head><body>
+<canvas id="c" width="720" height="400"></canvas>
+<div class="ctl">
+  <label>Temperature <input id="T" type="range" min="100" max="800" step="10"><b id="Tv"></b></label>
+  <label>Volume <input id="V" type="range" min="2" max="10" step="0.5"><b id="Vv"></b></label>
+  <label>Gas (moles) <input id="n" type="range" min="1" max="40" step="1"><b id="nv"></b></label>
+  <button id="reset">Reset</button>
+</div>
+<script>
+window.__INITIAL_STATE__ = null;   // the notes app (or the "export as HTML" button) fills this in
+const R = 0.0821;                  // L·atm/(mol·K); one dot stands for 0.1 mol
+const $ = id => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d');
+let st = { T: 300, V: 6, n: 15 };
+const DEFAULT = { ...st };
+let parts = [], hits = 0, hitRate = 0, lastT = performance.now(), hitClock = 0;
+
+function applyState(s) { st = { ...DEFAULT, ...(s || {}) }; for (const k of ['T','V','n']) $(k).value = st[k]; labels(); rebuild(); }
+function labels() { $('Tv').textContent = st.T + ' K'; $('Vv').textContent = st.V.toFixed(1) + ' L'; $('nv').textContent = (st.n / 10).toFixed(1) + ' mol'; }
+function box() { const w = 120 + st.V * 52, h = 300; return { x: 40, y: 50, w, h }; }
+const speed = () => Math.sqrt(st.T) * 0.55;       // average speed grows like sqrt(T)
+function rebuild() {
+  const b = box(); const want = st.n;
+  while (parts.length < want) { const a = Math.random() * 6.28; parts.push({ x: b.x + 20 + Math.random() * (b.w - 40), y: b.y + 20 + Math.random() * (b.h - 40), a, k: 0.6 + Math.random() * 0.8 }); }
+  parts.length = want;
+  for (const p of parts) p.x = Math.min(p.x, b.x + b.w - 8);
+}
+function emit() { parent !== window && parent.postMessage({ type: 'sim:state', state: { ...st } }, '*'); }
+for (const k of ['T','V','n']) $(k).addEventListener('input', () => { st[k] = +$(k).value; labels(); rebuild(); emit(); });
+$('reset').onclick = () => { applyState(null); emit(); };
+
+function step(dt) {
+  const b = box(), v = speed() * dt * 60 / 10;
+  for (const p of parts) {
+    p.x += Math.cos(p.a) * v * p.k; p.y += Math.sin(p.a) * v * p.k;
+    if (p.x < b.x + 5)       { p.x = b.x + 5; p.a = Math.PI - p.a; hits++; }
+    if (p.x > b.x + b.w - 5) { p.x = b.x + b.w - 5; p.a = Math.PI - p.a; hits++; }
+    if (p.y < b.y + 5)       { p.y = b.y + 5; p.a = -p.a; hits++; }
+    if (p.y > b.y + b.h - 5) { p.y = b.y + b.h - 5; p.a = -p.a; hits++; }
+  }
+}
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const b = box();
+  ctx.fillStyle = '#fff'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.lineWidth = 4; ctx.strokeStyle = '#334155'; ctx.strokeRect(b.x, b.y, b.w, b.h);
+  const hot = Math.min(1, (st.T - 100) / 700);
+  ctx.fillStyle = `hsl(${220 - 220 * hot}, 85%, 50%)`;
+  for (const p of parts) { ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, 7); ctx.fill(); }
+  // readout: P = nRT / V
+  const P = (st.n / 10) * R * st.T / st.V;
+  const rx = b.x + b.w + 30;
+  ctx.fillStyle = '#0f172a'; ctx.font = '600 20px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('P = nRT / V', rx, 80);
+  ctx.font = '18px Segoe UI, sans-serif';
+  ctx.fillText(`n = ${(st.n / 10).toFixed(1)} mol`, rx, 115); ctx.fillText(`T = ${st.T} K`, rx, 142); ctx.fillText(`V = ${st.V.toFixed(1)} L`, rx, 169);
+  ctx.font = '700 24px Segoe UI, sans-serif'; ctx.fillStyle = '#1d4ed8'; ctx.fillText(`P = ${P.toFixed(2)} atm`, rx, 215);
+  ctx.font = '14px Segoe UI, sans-serif'; ctx.fillStyle = '#475569'; ctx.fillText(`wall hits / s: ${Math.round(hitRate)}`, rx, 245);
+  ctx.fillText('(each dot = 0.1 mol)', rx, 268);
+}
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t; step(dt); hitClock += dt;
+  if (hitClock > 0.5) { hitRate = hits / hitClock; hits = 0; hitClock = 0; }
+  draw(); requestAnimationFrame(loop);
+}
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'sim:init') applyState(d.state);
+  if (d.type === 'sim:snapshot') { draw(); parent.postMessage({ type: 'sim:snapshot', dataUrl: cv.toDataURL('image/png') }, '*'); }
+});
+applyState(window.__INITIAL_STATE__);
+parent !== window && parent.postMessage({ type: 'sim:ready' }, '*');
+requestAnimationFrame(loop);
+</script></body></html>

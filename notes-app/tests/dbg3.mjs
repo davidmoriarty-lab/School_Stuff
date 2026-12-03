@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import { launch, drawStroke, SHOTS, URL } from './helpers.mjs';
+const a = await launch(); const page = a.page;
+await page.goto(URL); await page.waitForTimeout(400);
+await page.click('text=＋ New notes'); await page.click('.modal .btn.primary'); await page.waitForTimeout(700);
+await drawStroke(page, [[100, 200], [400, 230], [650, 200]]); await page.waitForTimeout(1500);
+await page.click('text=⌂ Library'); await page.click('text=Settings & backup');
+const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=Back up everything (.zip)')]);
+await dl.saveAs(SHOTS + '/b.zip');
+const b = await launch(); const p2 = b.page; await p2.goto(URL); await p2.waitForTimeout(400);
+await p2.click('text=Settings & backup'); const [fc] = await Promise.all([p2.waitForEvent('filechooser'), p2.click('text=Restore from backup…')]);
+await fc.setFiles(SHOTS + '/b.zip'); await p2.waitForTimeout(1200); await p2.click('.modal .btn:has-text("Done")');
+await p2.click('.card'); await p2.waitForTimeout(1000);
+console.log(await p2.evaluate(() => JSON.stringify({ cls: __notes.S.classId, lib: __notes.S.lib.classes, inkKeys: Object.keys(__notes.S.ink.pages), strokes: Object.values(__notes.S.ink.pages).map(p => p.strokes.length) })));
+await a.browser.close(); await b.browser.close();

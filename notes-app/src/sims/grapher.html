@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Function Grapher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;font:14px "Segoe UI",system-ui,sans-serif;background:#fff;color:#0f172a}
+  body{display:flex;flex-direction:column}
+  canvas{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff}
+  .ctl{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;background:#e2e8f0;align-items:center}
+  .ctl label{display:flex;align-items:center;gap:6px;font-weight:600}.ctl input[type=range]{width:110px}
+  .ctl input[type=text]{width:230px;padding:4px 8px;font:15px ui-monospace,Consolas,monospace;border:1px solid #94a3b8;border-radius:6px}
+  .ctl b{min-width:34px;display:inline-block;font-variant-numeric:tabular-nums}
+  .err{color:#b91c1c;font-size:12px}
+</style></head><body>
+<canvas id="c" width="720" height="440"></canvas>
+<div class="ctl">
+  <label>y = <input id="expr" type="text" spellcheck="false"></label>
+  <label>a <input id="a" type="range" min="-5" max="5" step="0.1"><b id="av"></b></label>
+  <label>b <input id="b" type="range" min="-5" max="5" step="0.1"><b id="bv"></b></label>
+  <label>c <input id="c2" type="range" min="-5" max="5" step="0.1"><b id="cv"></b></label>
+  <label>Zoom <input id="z" type="range" min="2" max="40" step="1"></label>
+  <span class="err" id="err"></span>
+</div>
+<script>
+window.__INITIAL_STATE__ = null;
+const $ = id => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d');
+const DEFAULT = { expr: 'a*x^2 + b*x + c', a: 1, b: 0, c: 0, z: 10 };
+let st = { ...DEFAULT }, fn = null;
+
+// Turn what you type into a function. Only a short list of names is allowed (no arbitrary code).
+const ALLOWED = { x:1, a:1, b:1, c:1, sin:'Math.sin', cos:'Math.cos', tan:'Math.tan', sqrt:'Math.sqrt', abs:'Math.abs', exp:'Math.exp', ln:'Math.log', log:'Math.log10', pi:'Math.PI', e:'Math.E' };
+function compile(src) {
+  if (!/^[0-9a-z+\-*/^().,\s]*$/i.test(src)) throw new Error('Unsupported character');
+  const js = src.replace(/\^/g, '**').replace(/[a-z]+/gi, w => { if (!(w.toLowerCase() in ALLOWED)) throw new Error('Unknown name: ' + w); const m = ALLOWED[w.toLowerCase()]; return m === 1 ? w.toLowerCase() : m; });
+  return new Function('x', 'a', 'b', 'c', 'return (' + js + ');');
+}
+function apply(s) {
+  st = { ...DEFAULT, ...(s || {}) };
+  $('expr').value = st.expr; $('a').value = st.a; $('b').value = st.b; $('c2').value = st.c; $('z').value = st.z; recompile(); sync();
+}
+function recompile() { try { fn = compile(st.expr); $('err').textContent = ''; } catch (e) { fn = null; $('err').textContent = e.message; } }
+function sync() { $('av').textContent = st.a; $('bv').textContent = st.b; $('cv').textContent = st.c; draw(); }
+function emit() { parent !== window && parent.postMessage({ type: 'sim:state', state: { ...st } }, '*'); }
+$('expr').addEventListener('input', () => { st.expr = $('expr').value; recompile(); draw(); emit(); });
+for (const [id, k] of [['a','a'],['b','b'],['c2','c'],['z','z']]) $(id).addEventListener('input', () => { st[k] = +$(id).value; sync(); emit(); });
+
+function draw() {
+  const W = cv.width, H = cv.height, u = W / (2 * st.z);   // pixels per unit
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const X = x => W / 2 + x * u, Y = y => H / 2 - y * u;
+  const step = st.z > 25 ? 5 : st.z > 12 ? 2 : 1;
+  ctx.lineWidth = 1; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+  for (let g = -Math.floor(st.z); g <= st.z; g += step) {
+    ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(X(g), 0); ctx.lineTo(X(g), H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(g)); ctx.lineTo(W, Y(g)); ctx.stroke();
+    if (g) { ctx.fillText(g, X(g), Y(0) + 15); ctx.textAlign = 'right'; ctx.fillText(g, X(0) - 5, Y(g) + 4); ctx.textAlign = 'center'; }
+  }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.stroke();
+  if (fn) {
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3; ctx.beginPath(); let pen = false;
+    for (let px = 0; px <= W; px += 2) {
+      const x = (px - W / 2) / u; let y; try { y = fn(x, st.a, st.b, st.c); } catch { y = NaN; }
+      if (!isFinite(y) || Math.abs(y) > 1e4) { pen = false; continue; }
+      pen ? ctx.lineTo(px, Y(y)) : ctx.moveTo(px, Y(y)); pen = true;
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#1d4ed8'; ctx.font = '600 18px ui-monospace, Consolas, monospace'; ctx.textAlign = 'left';
+  ctx.fillText('y = ' + st.expr + `   (a=${st.a}, b=${st.b}, c=${st.c})`, 12, 24);
+}
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'sim:init') apply(d.state);
+  if (d.type === 'sim:snapshot') { draw(); parent.postMessage({ type: 'sim:snapshot', dataUrl: cv.toDataURL('image/png') }, '*'); }
+});
+apply(window.__INITIAL_STATE__);
+parent !== window && parent.postMessage({ type: 'sim:ready' }, '*');
+</script></body></html>

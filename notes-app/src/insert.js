@@ -4,7 +4,7 @@ import { S, curPage, inkPage, markDirty, addAsset, newPage, goToPage } from './s
 import { stage } from './stage.js';
 import { hist, addItems, modifyItems } from './history.js';
 import { layer, setSelection, setTool, beginTextEdit } from './tools.js';
-import { BUILTIN_SIMS, REPO_SIMS } from './sims.js';
+import { BUILTIN_SIMS, REPO_SIMS, simsFolderPresent } from './sims.js';
 import { pagesFromFiles } from './pdfimport.js';
 import { h, uid, modal, toast, pickFiles, loadImage, canvasToBlob, on, emit, ask, deepClone } from './util.js';
 
@@ -85,11 +85,12 @@ export function openSimDialog(existing) {
   const share = h('input', { type: 'text', class: 'wide-input', value: existing?.shareUrl || '', placeholder: 'Optional: the link students should open (for the QR code)' });
   const urlIn = h('input', { type: 'text', class: 'wide-input', placeholder: 'https://phet.colorado.edu/sims/html/...', value: existing?.kind === 'url' ? existing.url : '' });
   const list = h('div', { class: 'pick-list' });
+  let folderThere = true; simsFolderPresent().then(ok => { folderThere = ok; render(); });
   const render = () => {
     list.replaceChildren(
       h('h4', {}, 'Built in (remembers its settings for each class; shows a picture on exports)'),
       ...BUILTIN_SIMS.map(s => row(s.title, choice.kind === 'builtin' && choice.simId === s.id, () => { choice = { kind: 'builtin', simId: s.id }; render(); })),
-      h('h4', {}, 'Your simulations folder'),
+      h('h4', {}, 'Your simulations (' + (folderThere ? 'from the folder next to this file' : 'online copies: the folder is not next to this file, so these need internet') + ')'),
       ...REPO_SIMS.map(s => row(s.title, choice.kind === 'repo' && choice.folder === s.folder, () => { choice = { kind: 'repo', folder: s.folder }; render(); })),
       h('h4', {}, 'Other'),
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: async () => {

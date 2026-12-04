@@ -15,7 +15,7 @@
 //   child -> parent  {type:'sim:snapshot', dataUrl}
 import { BUILTIN_SIMS, REPO_SIMS } from './generated/data.js';
 import { S, inkPage, markDirty, assetURL } from './state.js';
-import { sleep } from './util.js';
+import { sleep, toast } from './util.js';
 
 export { BUILTIN_SIMS, REPO_SIMS };
 export const builtinById = id => BUILTIN_SIMS.find(s => s.id === id);
@@ -36,12 +36,29 @@ export function shareUrlFor(o) {
   return '';
 }
 
+// Can we load this local file? (fetch() is not allowed on file:// pages, so we try loading it as a <script>: a missing
+// file fires onerror, an existing one fires onload.)
+const probeCache = {}; let warned = false;
+const localExists = url => (probeCache[url] ||= new Promise(res => {
+  const t = document.createElement('script');
+  t.onload = () => { t.remove(); res(true); }; t.onerror = () => { t.remove(); res(false); };
+  t.src = url; document.head.append(t);
+}));
+export const simsFolderPresent = () => (REPO_SIMS[0] ? localExists(`../simulations/${REPO_SIMS[0].folder}/index.html`) : Promise.resolve(false));
+
 const blobUrlCache = {};
 export async function simSrc(o) {
   if (o.kind === 'builtin') {
     return (blobUrlCache[o.simId] ||= URL.createObjectURL(new Blob([builtinById(o.simId).html], { type: 'text/html' })));
   }
-  if (o.kind === 'repo') return `../simulations/${o.folder}/index.html`;
+  if (o.kind === 'repo') {
+    // Use the copy next to this file if it exists; if you only have index.html on its own, use the published copy online.
+    const local = `../simulations/${o.folder}/index.html`;
+    if (await localExists(local)) return local;
+    const online = S.settings.baseUrl.replace(/\/?$/, '/') + `simulations/${o.folder}/`;
+    if (!warned) { warned = true; toast('The simulations folder is not next to this file, so I am using the online copies (needs internet).', 7000); }
+    return online;
+  }
   if (o.kind === 'file') return assetURL(o.asset);
   return o.url;
 }

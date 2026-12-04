@@ -1,0 +1,12 @@
+import { launch, check, summary } from './helpers.mjs';
+const { browser, page } = await launch();
+await page.goto('file:///tmp/claude-0/s/820941413703/scratchpad/alone/index.html'); await page.waitForTimeout(500);
+await page.click('text=＋ New notes'); await page.click('.modal .btn.primary'); await page.waitForTimeout(600);
+await page.click('text=✎ Edit notes'); await page.click('[title="Simulation"]'); await page.waitForSelector('.pick-row');
+await page.waitForTimeout(400);
+check('picker explains the folder is missing', (await page.locator('.pick-list h4').allTextContents()).some(t => /not next to this file/.test(t)));
+await page.click('.pick-row:has-text("Titration Lab")'); await page.click('.modal .btn.primary'); await page.waitForTimeout(1500);
+const src = await page.locator('iframe.sim-frame').getAttribute('src');
+check('falls back to the online copy instead of a broken local path', /^https:\/\/.*simulations\/titration-lab\/$/.test(src), src);
+check('tells you what it did', (await page.locator('.toast').allTextContents()).some(t => /online copies/.test(t)));
+await browser.close(); process.exit(summary() ? 1 : 0);

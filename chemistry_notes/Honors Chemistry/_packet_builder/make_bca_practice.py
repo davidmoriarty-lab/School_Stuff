@@ -156,7 +156,7 @@ def build(key):
         else:
             p = fmt(d.add_paragraph(), after=0, left=0.25, keep=True)
             run(p, "Moles of each reactant (show work):", 8.5, italic=True, color="555555")
-            space(d, 27)
+            space(d, 21)
         bca(d, pr["rx"], key)
         space(d, 3)
         result_boxes(d, pr, key)

@@ -219,7 +219,7 @@ def lg_arrow(ax, S, a, lg, rad=-0.6):
     if py < 0:
         px, py = -px, -py
     mid = S.mid(a, lg)
-    curved(ax, (mid[0] + 0.1 * px, mid[1] + 0.1 * py), (l[0] + 0.5 * px - 0.05 * ux, l[1] + 0.5 * py - 0.05 * uy), rad=rad)
+    curved(ax, (mid[0] + 0.1 * px, mid[1] + 0.1 * py), (l[0] + 0.5 * px - 0.05 * ux, l[1] + 0.5 * py - 0.05 * uy), rad=rad, atom_end=True, at=l)
 
 
 # ------------------------------------------------------------------ generic SN2 and E2 mechanisms
@@ -237,9 +237,9 @@ def mech_sn2(key, sub, a, lg, nu_label, nu_charge, prod, lg_label, nu_tag="nucle
         vx, vy = _unit(l, c)                         # from the leaving group through the carbon: the back side
         n0 = N.p(0)
         if flip:
-            curved(ax, (n0[0] - 0.5, n0[1] + 0.33), (c[0] + 0.55 * vx, c[1] + 0.55 * vy + 0.05), rad=0.35)
+            curved(ax, (n0[0] - 0.5, n0[1] + 0.33), (c[0] + 0.55 * vx, c[1] + 0.55 * vy + 0.05), rad=0.35, atom_end='tight')
         else:
-            curved(ax, (n0[0] + 0.5, n0[1] + 0.33), (c[0] + 0.55 * vx, c[1] + 0.55 * vy + 0.05), rad=-0.35)
+            curved(ax, (n0[0] + 0.5, n0[1] + 0.33), (c[0] + 0.55 * vx, c[1] + 0.55 * vy + 0.05), rad=-0.35, atom_end='tight')
         lg_arrow(ax, S, a, lg)
         T(ax, n0[0], n0[1] - 0.85, nu_tag, 10.5, GRAY)
         T(ax, l[0], l[1] - 0.85, "leaving group", 10.5, GRAY)
@@ -255,7 +255,7 @@ def mech_e2(key, sub, h, beta, alpha, lg, base, base_o, alkene, conj, lg_label="
     def arrows(ax, at):
         B, S = at[(0, 0)], at[(0, 2)]
         o, hp = B.p(base_o), S.p(h)
-        curved(ax, (o[0] + 0.5, o[1] + 0.35), (hp[0] - 0.12, hp[1] + 0.12), rad=-0.3)
+        curved(ax, (o[0] + 0.5, o[1] + 0.35), (hp[0] - 0.12, hp[1] + 0.12), rad=-0.3, atom_end=True, at=hp)
         curved(ax, S.mid(beta, h, 0.08, -0.05), S.mid(beta, alpha, -0.02, 0.1), rad=-0.55)
         lg_arrow(ax, S, alpha, lg, rad=-0.6)
 
@@ -312,11 +312,11 @@ def mech_sn1_methanol(key="w3_sn1"):
         lg_arrow(ax, S, 1, br, rad=-0.7)
         C, M = at[(1, 0)], at[(1, 2)]
         o = M.p(0)
-        curved(ax, (o[0] - 0.3, o[1] + 0.15), (C.p(1)[0] + 0.5, C.p(1)[1] + 0.3), rad=0.5)
+        curved(ax, (o[0] - 0.3, o[1] + 0.15), (C.p(1)[0] + 0.5, C.p(1)[1] + 0.3), rad=0.5, atom_end=True, at=C.p(1))
         B, X = at[(2, 0)], at[(2, 2)]
         h = find(ox_b, "H")
         bo = B.p(1)
-        curved(ax, (bo[0] + 0.1, bo[1] + 0.4), (X.p(h)[0] - 0.05, X.p(h)[1] + 0.2), rad=-0.5)
+        curved(ax, (bo[0] + 0.1, bo[1] + 0.4), (X.p(h)[0] - 0.05, X.p(h)[1] + 0.2), rad=-0.5, atom_end=True, at=X.p(h))
 
     draw_rows(P("m_" + key), rows, headers=heads, row_h=3.6, arrows=arrows)
     STEPS["ws_" + key] = [([sub], [cat, brm]), ([cat2, meoh], [ox]), ([ox_b, base], [ether, pm])]
@@ -350,10 +350,10 @@ def mech_rearr_e1(key="w3_rearr"):
         A = at[(1, 0)]
         hi = find(sec2, "H")
         mid = A.mid(2, hi, 0.0, 0.05)
-        curved(ax, mid, (A.p(1)[0] + 0.1, A.p(1)[1] + 0.35), rad=0.75)
+        curved(ax, mid, (A.p(1)[0] + 0.1, A.p(1)[1] + 0.35), rad=0.75, atom_end=True, at=A.p(1))
         B, C = at[(2, 0)], at[(2, 2)]
         o = B.p(0)
-        curved(ax, (o[0] + 0.05, o[1] - 0.4), (C.p(h2)[0] - 0.2, C.p(h2)[1] - 0.02), rad=0.2)
+        curved(ax, (o[0] + 0.05, o[1] - 0.4), (C.p(h2)[0] - 0.2, C.p(h2)[1] - 0.02), rad=0.2, atom_end=True, at=C.p(h2))
         curved(ax, C.mid(1, h2, 0.08, 0.0), C.mid(1, 2, 0.0, 0.18), rad=-0.8)
 
     draw_rows(P("m_" + key), rows, headers=heads, row_h=3.6, arrows=arrows)
@@ -384,13 +384,13 @@ def mech_alcohol_hbr_sn2(key="w4_sn2"):
         A, H = at[(0, 0)], at[(0, 2)]
         o = A.p(4)
         h = H.p(0)
-        curved(ax, (o[0] + 0.45, o[1] + 0.3), (h[0] - 0.2, h[1] + 0.15), rad=-0.4)
-        curved(ax, H.mid(0, 1, 0.0, 0.08), (H.p(1)[0] + 0.3, H.p(1)[1] + 0.45), rad=-0.7)
+        curved(ax, (o[0] + 0.45, o[1] + 0.3), (h[0] - 0.2, h[1] + 0.15), rad=-0.4, atom_end=True, at=h)
+        curved(ax, H.mid(0, 1, 0.0, 0.08), (H.p(1)[0] + 0.3, H.p(1)[1] + 0.45), rad=-0.7, atom_end=True, at=H.p(1))
         S, B = at[(1, 0)], at[(1, 2)]
         c, ol = S.p(3), S.p(4)
         vx, vy = _unit(ol, c)
         bp = B.p(0)
-        curved(ax, (bp[0] - 0.45, bp[1] + 0.25), (c[0] + 0.55 * vx, c[1] + 0.55 * vy), rad=0.4)
+        curved(ax, (bp[0] - 0.45, bp[1] + 0.25), (c[0] + 0.55 * vx, c[1] + 0.55 * vy), rad=0.4, atom_end='tight')
         lg_arrow(ax, S, 3, 4, rad=-0.6)
 
     draw_rows(P("m_" + key), rows, headers=heads, row_h=3.6, arrows=arrows)
@@ -421,13 +421,13 @@ def mech_alcohol_hbr_sn1(key="w4_sn1"):
         A, H = at[(0, 0)], at[(0, 2)]
         o = A.p(find(alc, "OH"))
         h = H.p(0)
-        curved(ax, (o[0] + 0.4, o[1] + 0.3), (h[0] - 0.2, h[1] + 0.15), rad=-0.4)
-        curved(ax, H.mid(0, 1, 0.0, 0.08), (H.p(1)[0] + 0.3, H.p(1)[1] + 0.45), rad=-0.7)
+        curved(ax, (o[0] + 0.4, o[1] + 0.3), (h[0] - 0.2, h[1] + 0.15), rad=-0.4, atom_end=True, at=h)
+        curved(ax, H.mid(0, 1, 0.0, 0.08), (H.p(1)[0] + 0.3, H.p(1)[1] + 0.45), rad=-0.7, atom_end=True, at=H.p(1))
         S = at[(1, 0)]
         lg_arrow(ax, S, 1, find(pro2, "OH₂"), rad=-0.7)
         C, B = at[(2, 0)], at[(2, 2)]
         bp = B.p(0)
-        curved(ax, (bp[0] - 0.45, bp[1] + 0.25), (C.p(1)[0] + 0.55, C.p(1)[1] + 0.3), rad=0.45)
+        curved(ax, (bp[0] - 0.45, bp[1] + 0.25), (C.p(1)[0] + 0.55, C.p(1)[1] + 0.3), rad=0.45, atom_end=True, at=C.p(1))
 
     draw_rows(P("m_" + key), rows, headers=heads, row_h=3.6, arrows=arrows)
     STEPS["ws_" + key] = [([alc, h_br], [pro, b1]), ([pro2], [cat, wat]), ([cat2, b2], [prod])]

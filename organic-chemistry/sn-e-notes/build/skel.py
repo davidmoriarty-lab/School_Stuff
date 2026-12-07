@@ -109,10 +109,15 @@ def _shorten(p, q, lab_p, lab_q):
     return (x1 + ux * s, y1 + uy * s), (x2 - ux * e, y2 - uy * e), (ux, uy)
 
 
+ATOMS = []    # (x, y, label) of every atom drawn since the last reset
+SEGS = []     # every bond segment drawn since the last reset (mech.py uses this to check curved arrows)
+
+
 def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
     P = lambda i: (m.atoms[i][0] + ox, m.atoms[i][1] + oy)
     for i, j, st in m.bonds:
         a, b, (ux, uy) = _shorten(P(i), P(j), m.atoms[i][2], m.atoms[j][2])
+        SEGS.append((a, b))
         nx, ny = -uy, ux
         if st in ("plain",):
             ax.plot([a[0], b[0]], [a[1], b[1]], color=INK, lw=lw, solid_capstyle="round", zorder=2)
@@ -132,6 +137,7 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
                 w = 0.015 + 0.10 * t
                 ax.plot([cx - nx * w, cx + nx * w], [cy - ny * w, cy + ny * w], color=INK, lw=lw * 0.8, zorder=2)
     for i, (x, y, lab) in enumerate(m.atoms):
+        ATOMS.append((x + ox, y + oy, lab))
         if lab:
             ax.text(x + ox, y + oy, lab, ha="center", va="center", fontsize=size, color=INK, family=FONT, zorder=3)
     for i, q in getattr(m, "charge", {}).items():
@@ -165,6 +171,9 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
         ax.text(cx, cy - 0.005, "+" if q > 0 else "–", ha="center", va="center", fontsize=size - 3, color=INK, family=FONT, zorder=5)
 
 
+PAD_RIGHT = 0.0   # extra room on the right so a long end label (OCH3) is not clipped
+
+
 def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
     """items: Mol | str ('+', '?', 'text') | ('arrow', above, below) | ('gap', width) | ('lbl', text)
     Writes a PNG.  Returns the figure size (inches)."""
@@ -196,7 +205,7 @@ def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
             w = 0.5 if len(str(it)) <= 1 else 0.34 * len(str(it))
             plan.append(("txt", it, x, w))
             x += w + gap * 0.6
-    total = x - gap
+    total = x - gap + PAD_RIGHT
     # vertical range: allow arrow reagent text
     ymin = min(ymin, -0.6)
     ymax = max(ymax, 1.0)

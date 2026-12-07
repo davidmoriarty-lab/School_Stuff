@@ -207,6 +207,8 @@ def main():
     F.build_all()
     ws_figs.scheme = recorder_ws
     ws_figs.build_all()
+    import test_figs
+    test_figs.build_all()                    # the practice test and the test (adds to ws_figs.EXP and mech.STEPS)
     try:
         import namer
     except Exception:

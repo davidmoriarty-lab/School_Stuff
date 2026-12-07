@@ -165,6 +165,9 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
         ax.text(cx, cy - 0.005, "+" if q > 0 else "–", ha="center", va="center", fontsize=size - 3, color=INK, family=FONT, zorder=5)
 
 
+PAD_RIGHT = 0.0   # extra room on the right so a long end label (OCH3) is not clipped
+
+
 def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
     """items: Mol | str ('+', '?', 'text') | ('arrow', above, below) | ('gap', width) | ('lbl', text)
     Writes a PNG.  Returns the figure size (inches)."""
@@ -196,7 +199,7 @@ def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
             w = 0.5 if len(str(it)) <= 1 else 0.34 * len(str(it))
             plan.append(("txt", it, x, w))
             x += w + gap * 0.6
-    total = x - gap
+    total = x - gap + PAD_RIGHT
     # vertical range: allow arrow reagent text
     ymin = min(ymin, -0.6)
     ymax = max(ymax, 1.0)

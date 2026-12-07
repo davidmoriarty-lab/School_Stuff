@@ -9,7 +9,7 @@ import os, random
 from PIL import Image
 import ws_figs as W
 from ws_figs import MI, ARR, LBL, halide, M, add_h, find, ethoxide, tbu_oh, render, qa, prompt, mech_sn2, mech_e2, nextnum
-from skel import chain, ring
+from skel import chain, ring, Mol
 import mech
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +96,28 @@ def hint(text, pts):
 
 
 # ------------------------------------------------------------------ the practice test (prefix 'pt')
+def ether_item(pl, key, k, ring_name):
+    """The ether-synthesis question: a ring ether (cycloalkyl methyl ether).  Students find both ways to break the C-O bond (an alkoxide
+    plus an alkyl halide) and choose the pair that works."""
+    n = nextnum(key)
+    smi = "COC1" + "C" * (k - 1) + "1"
+    render("q_" + key, [LBL(n), MI(ring(k, subs={0: [("OCH3", "plain")]}), smi)], scale=0.34)
+    mei = Mol(); a = mei.add(0, 0, "CH3"); b = mei.add(1.0, 0, "I"); mei.bond(a, b)                  # CH3-I
+    alk = ring(k, subs={0: [("O", "plain")]}); alk.charge[find(alk, "O")] = -1                 # cycloalkoxide
+    meo = Mol(); a = meo.add(0, 0, "CH3"); b = meo.add(1.0, 0, "O", -1); meo.bond(a, b)               # CH3-O(-)
+    brr = ring(k, subs={0: [("Br", "plain")]})                                                 # bromocycloalkane
+    ring_smi = "C1" + "C" * (k - 1) + "1"
+    render("a_" + key, [LBL(n), ("gap", 0.5), "Way 1:", ("gap", 0.4), MI(mei, "CI"), "+", MI(alk, "[O-]" + ring_smi), ("gap", 1.4), "Way 2:", ("gap", 0.2), MI(brr, "BrC" + ring_smi[1:]), "+", MI(meo, "C[O-]")], scale=0.30)
+    pl.p3.append(dict(key=key, text=True, pts=4,
+                      hint="An ether can be made from an alkoxide (R–O⁻) and an alkyl halide (R–X). The C–O bond of the ether below can be broken in two different ways.",
+                      steps=["Way 1: draw an alkyl halide and an alkoxide that could react to make this ether.",
+                             "Way 2: draw the other alkyl halide and alkoxide pair that could make it.",
+                             "Circle the pair that gives mostly the ether. In one sentence, explain why the other pair does not."],
+                      why="Way 1 works: CH₃I and %s. The alkoxide attacks the unhindered methyl carbon (SN2), so the ether forms. "
+                          "Way 2 (bromo%s and NaOCH₃) fails: the halide is secondary and methoxide is a strong base, so E2 gives cyclo%s instead."
+                          % ({5: "sodium cyclopentoxide", 6: "sodium cyclohexoxide"}[k], ring_name, {5: "pentene", 6: "hexene"}[k])))
+
+
 def build_practice():
     pl = Plan()
     sched = _schedule(11)
@@ -138,41 +160,41 @@ def build_practice():
         qa(key, sm, rg, prods, scale=s)
         pl.p2.append(dict(key=key, hint=hint(h, pts), why=why, pts=pts))
     p2("pt_sn2_cn", [MI(halide(5, "Br"), "CCCCCBr")], ("NaCN", ""), [MI(halide(5, "CN"), "CCCCCC#N")],
-       "This reaction forms an SN2 product. Draw it.", 3, "SN2: a primary halide with cyanide gives hexanenitrile.")
+       "Draw the major product.", 3, "SN2: a primary halide with cyanide gives hexanenitrile.")
     p2("pt_sn2_st", [MI(chain(6, subs={1: [("Cl", "wedge")]}), "CCCCC(C)Cl", ["S"])], ("NaI", ""),
        [MI(chain(6, subs={1: [("I", "dash")]}), "CCCCC(C)I", ["R"])],
-       "This reaction forms an SN2 product. Show the stereochemistry.", 4, "SN2 inverts the stereocenter: the wedge Cl becomes a dashed I ((S)-2-chlorohexane gives (R)-2-iodohexane).")
+       "Draw the major product. Show the stereochemistry.", 4, "SN2 inverts the stereocenter: the wedge Cl becomes a dashed I ((S)-2-chlorohexane gives (R)-2-iodohexane).")
     p2("pt_sn2_or", [MI(halide(4, "Br"), "CCCCBr")], ("NaOCH3", ""), [MI(halide(4, "OCH3"), "CCCCOC")],
-       "A primary halide with a strong, unhindered nucleophile gives mainly the SN2 product. Draw it.", 3, "SN2: 1-methoxybutane (E2 is only a minor pathway).")
+       "Draw the major product.", 3, "SN2: 1-methoxybutane (E2 is only a minor pathway).")
     p2("pt_e2_s", [MI(chain(6, subs={1: [("Br", "plain"), M()]}), "CC(C)(Br)CCCC")], ("NaOCH2CH3", ""),
        [MI(chain(6, double=[(1, 2)], subs={1: [M()]}), "CC(C)=CCCC"), "+", MI(chain(6, double=[(0, 1)], subs={1: [M()]}), "C=C(C)CCCC")],
-       "This reaction forms E2 products with a small base. Draw both alkenes and circle the major product.", 5,
+       "Draw all of the organic products that form. Circle the major product.", 5,
        "E2: the small base gives the Zaitsev product 2-methyl-2-hexene (major, more substituted) and a little Hofmann product 2-methyl-1-hexene.")
     p2("pt_e2_b", [MI(r5br(), "CC1(Br)CCCC1")], ("t-BuOK", ""),
        [MI(r5h(), "C=C1CCCC1"), "+", MI(r5z(), "CC1=CCCC1")],
-       "This reaction forms E2 products with a bulky base. Draw both alkenes and circle the major product.", 5,
+       "Draw all of the organic products that form. Circle the major product.", 5,
        "E2: the bulky base removes the more accessible H from the CH₃, so the Hofmann product, methylenecyclopentane, is major; 1-methylcyclopentene (Zaitsev) is minor.")
     p2("pt_e2_p", [MI(halide(6, "Br"), "CCCCCCBr")], ("t-BuOK", ""), [MI(chain(6, double=[(0, 1)]), "C=CCCCC")],
-       "This reaction forms an E2 product. Draw it.", 3, "E2: the bulky base is a poor nucleophile, so the primary halide eliminates to 1-hexene.")
+       "Draw the major product.", 3, "E2: the bulky base is a poor nucleophile, so the primary halide eliminates to 1-hexene.")
     p2("pt_sn1", [MI(r6br(), "CC1(Br)CCCCC1")], ("CH3OH", "heat"),
        [MI(ring(6, subs={0: [("OCH3", "plain"), M()]}), "COC1(C)CCCCC1"), "+", MI(r6z(), "CC1=CCCCC1"), "+", MI(r6h(), "C=C1CCCCC1")],
-       "This reaction forms SN1 and E1 products. Draw the SN1 product and both E1 products. Circle the major E1 product.", 6,
+       "Draw all of the organic products that form. If more than one alkene forms, circle the major alkene.", 6,
        "SN1: 1-methoxy-1-methylcyclohexane. E1: 1-methylcyclohexene (Zaitsev, major) and methylenecyclohexane (minor).")
     p2("pt_rear", [MI(chain(4, subs={1: [("Br", "plain")], 2: [M(), M()]}), "CC(Br)C(C)(C)C")], ("CH3CH2OH", "heat"),
        [MI(chain(4, subs={1: [("OEt", "plain"), M()], 2: [M()]}), "CCOC(C)(C)C(C)C"), "+", MI(chain(4, double=[(1, 2)], subs={1: [M()], 2: [M()]}), "CC(C)=C(C)C"), "+",
         MI(chain(4, double=[(0, 1)], subs={1: [M()], 2: [M()]}), "C=C(C)C(C)C")],
-       "This reaction forms SN1 and E1 products, and the carbocation rearranges. Draw the three products. Circle the major E1 product.", 6,
+       "Draw all of the organic products that form. If more than one alkene forms, circle the major alkene.", 6,
        "A methyl shift turns the secondary carbocation into a tertiary one. SN1: 2-ethoxy-2,3-dimethylbutane. E1: 2,3-dimethyl-2-butene (tetrasubstituted, major) and 2,3-dimethyl-1-butene.")
     # ---------------- Part III: reagents and synthesis
     def p3(key, sm, rg, prods, h, pts, why, ask="reagent"):
         qa(key, sm, rg, prods, ask=ask, scale=s)
         pl.p3.append(dict(key=key, hint=hint(h, pts), why=why, pts=pts))
     p3("pt_r1", [MI(halide(4, "Br"), "CCCCBr")], ("t-BuOK", ""), [MI(chain(4, double=[(0, 1)]), "C=CCC")],
-       "Write the reagent on the arrow. This must be an E2 reaction.", 3, "t-BuOK: a strong, bulky base gives elimination (1-butene), not substitution.")
+       "Write the reagent on the arrow.", 3, "t-BuOK: a strong, bulky base gives elimination (1-butene), not substitution.")
     p3("pt_r2", [MI(pbr(), "CC(C)(Br)CCC")], ("NaOCH3", ""), [MI(pz(), "CC(C)=CCC")],
        "Write a reagent that gives the more substituted alkene (Zaitsev).", 3, "A small strong base such as NaOCH₃ or NaOCH₂CH₃ gives the Zaitsev product.")
     p3("pt_r3", [MI(halide(3, "Br"), "CCCBr")], ("NaSH", ""), [MI(halide(3, "SH"), "CCCS")],
-       "Write the reagent on the arrow. This must be an SN2 reaction.", 3, "NaSH: hydrosulfide is a strong nucleophile and weak base (SN2).")
+       "Write the reagent on the arrow.", 3, "NaSH: hydrosulfide is a strong nucleophile and weak base (SN2).")
     p3("pt_r4", [MI(chain(5, subs={1: [("OH", "plain"), M()]}), "CCCC(C)(C)O")], ("conc. H2SO4", "heat"), [MI(pz(), "CC(C)=CCC")],
        "Write the reagent(s) on the arrow.", 3, "Conc. H₂SO₄ with heat dehydrates a tertiary alcohol (E1) to the Zaitsev alkene.")
     p3("pt_r5", [MI(halide(3, "OH"), "CCCO")], ("HBr", ""), [MI(halide(3, "Br"), "CCCBr")],
@@ -184,23 +206,19 @@ def build_practice():
     render("a_pt_r6", [LBL(n), MI(halide(5, "OH"), "CCCCCO"), ARR("HBr"), inter, ARR("t-BuOK"), MI(chain(5, double=[(0, 1)]), "C=CCCC")], scale=s)
     pl.p3.append(dict(key="pt_r6", hint=hint("Two steps. Write the reagent on each arrow and draw the intermediate.", 5),
                       why="Step 1: HBr gives 1-bromopentane (SN2). Step 2: t-BuOK gives 1-pentene (E2).", pts=5))
-    n = nextnum("pt_r7")
-    render("q_pt_r7", [LBL(n), MI(ring(6, subs={0: [("OCH3", "plain")]}), "COC1CCCCC1")], scale=0.34)
-    pl.p3.append(dict(key="pt_r7", text=True, pts=4,
-                      hint=hint("Make this ether by an SN2 reaction. Name the alkyl halide and the alkoxide you would use, and say in one sentence why the other possible pair would not work.", 4),
-                      why="Use CH₃I with sodium cyclohexoxide (SN2 at the methyl carbon). The other pair, NaOCH₃ with bromocyclohexane, would mostly give E2 (cyclohexene): the halide is secondary and methoxide is a strong base."))
+    ether_item(pl, "pt_r7", 6, "cyclohexane")
     # ---------------- Part IV: mechanisms
     sub = chain(6, subs={1: [("Br", "plain"), M()]})
     hh = add_h(sub, 2, 90)
     zalk = chain(6, double=[(1, 2)], subs={1: [M()]})
     prompt("pt_m1", [MI(chain(6, subs={1: [("Br", "plain"), M()]}), "CC(C)(Br)CCCC")], ("NaOCH2CH3", ""), [MI(chain(6, double=[(1, 2)], subs={1: [M()]}), "CC(C)=CCCC")], scale=0.32)
     mech_e2("pt_m1", sub, hh, 2, 1, find(sub, "Br"), ethoxide(), 2, zalk, mech.ethanol())
-    pl.p4.append(dict(key="pt_m1", hint=hint("Draw the E2 mechanism for this reaction with curved arrows. Show an H and the Br anti to each other.", 5), pts=5,
+    pl.p4.append(dict(key="pt_m1", hint=hint("Draw the mechanism for this reaction with curved arrows. Show every bond that breaks and every bond that forms.", 5), pts=5,
                       why="The ethoxide removes the H on C3 while the C–Br bond breaks, in one step."))
     sub2 = halide(4, "Br")
     prompt("pt_m2", [MI(halide(4, "Br"), "CCCCBr")], ("NaSH", ""), [MI(halide(4, "SH"), "CCCCS")], scale=0.32)
     mech_sn2("pt_m2", sub2, 3, 4, "HS", -1, halide(4, "SH"), "Br")
-    pl.p4.append(dict(key="pt_m2", hint=hint("Draw the SN2 mechanism for this reaction with curved arrows. Show the nucleophile attacking from the back side.", 5), pts=5,
+    pl.p4.append(dict(key="pt_m2", hint=hint("Draw the mechanism for this reaction with curved arrows. Show every bond that breaks and every bond that forms.", 5), pts=5,
                       why="One concerted step: HS⁻ attacks the carbon from the side opposite Br while Br⁻ leaves."))
     # ---------------- Part V
     pl.p5.append(dict(num=W.COUNT["pt"] + 1, text="Explain in one or two sentences why t-BuOK gives mostly the Hofmann product, while NaOCH₂CH₃ gives mostly the Zaitsev product.", pts=2,
@@ -249,29 +267,29 @@ def build_test():
         qa(key, sm, rg, prods, scale=s)
         pl.p2.append(dict(key=key, hint=hint(h, pts), why=why, pts=pts))
     p2("tt_sn2_sh", [MI(halide(5, "Br"), "CCCCCBr")], ("NaSH", ""), [MI(halide(5, "SH"), "CCCCCS")],
-       "This reaction forms an SN2 product. Draw it.", 3, "SN2: pentane-1-thiol.")
+       "Draw the major product.", 3, "SN2: pentane-1-thiol.")
     p2("tt_sn2_st", [MI(chain(5, subs={1: [("Br", "dash")]}), "CCCC(C)Br", ["R"])], ("NaCN", ""),
        [MI(chain(5, subs={1: [("CN", "wedge")]}), "CCCC(C)C#N", ["S"])],
-       "This reaction forms an SN2 product. Show the stereochemistry.", 4, "SN2 inverts the stereocenter: the dashed Br becomes a wedge CN.")
+       "Draw the major product. Show the stereochemistry.", 4, "SN2 inverts the stereocenter: the dashed Br becomes a wedge CN.")
     p2("tt_sn2_or", [MI(halide(2, "I"), "CCI")], ("NaOCH3", ""), [MI(halide(2, "OCH3"), "CCOC")],
-       "A primary halide with a strong, unhindered nucleophile gives mainly the SN2 product. Draw it.", 3, "SN2: ethyl methyl ether.")
+       "Draw the major product.", 3, "SN2: ethyl methyl ether.")
     p2("tt_e2_s", [MI(r6br(), "CC1(Br)CCCCC1")], ("NaOCH2CH3", ""),
        [MI(r6z(), "CC1=CCCCC1"), "+", MI(r6h(), "C=C1CCCCC1")],
-       "This reaction forms E2 products with a small base. Draw both alkenes and circle the major product.", 5,
+       "Draw all of the organic products that form. Circle the major product.", 5,
        "E2: the small base gives the Zaitsev product, 1-methylcyclohexene (major), and a little methylenecyclohexane (Hofmann).")
     p2("tt_e2_b", [MI(pbr(), "CC(C)(Br)CCC")], ("t-BuOK", ""),
        [MI(ph(), "C=C(C)CCC"), "+", MI(pz(), "CC(C)=CCC")],
-       "This reaction forms E2 products with a bulky base. Draw both alkenes and circle the major product.", 5,
+       "Draw all of the organic products that form. Circle the major product.", 5,
        "E2: the bulky base removes the more accessible H from the CH₃: the Hofmann product 2-methyl-1-pentene is major; 2-methyl-2-pentene (Zaitsev) is minor.")
     p2("tt_e2_p", [MI(halide(5, "Br"), "CCCCCBr")], ("t-BuOK", ""), [MI(chain(5, double=[(0, 1)]), "C=CCCC")],
-       "This reaction forms an E2 product. Draw it.", 3, "E2: 1-pentene.")
+       "Draw the major product.", 3, "E2: 1-pentene.")
     p2("tt_sn1", [MI(r5br(), "CC1(Br)CCCC1")], ("CH3CH2OH", "heat"),
        [MI(ring(5, subs={0: [("OEt", "plain"), M()]}), "CCOC1(C)CCCC1"), "+", MI(r5z(), "CC1=CCCC1"), "+", MI(r5h(), "C=C1CCCC1")],
-       "This reaction forms SN1 and E1 products. Draw the SN1 product and both E1 products. Circle the major E1 product.", 6,
+       "Draw all of the organic products that form. If more than one alkene forms, circle the major alkene.", 6,
        "SN1: 1-ethoxy-1-methylcyclopentane. E1: 1-methylcyclopentene (Zaitsev, major) and methylenecyclopentane (minor).")
     p2("tt_rear", [MI(chain(4, subs={1: [("Br", "plain")], 2: [M()]}), "CC(Br)C(C)C")], ("CH3OH", "heat"),
        [MI(chain(4, subs={1: [("OCH3", "plain"), M()]}), "COC(C)(C)CC"), "+", MI(zait4(), "CC=C(C)C"), "+", MI(hof4(), "C=C(C)CC")],
-       "This reaction forms SN1 and E1 products, and the carbocation rearranges. Draw the three products. Circle the major E1 product.", 6,
+       "Draw all of the organic products that form. If more than one alkene forms, circle the major alkene.", 6,
        "A hydride shift turns the secondary carbocation into a tertiary one. SN1: 2-methoxy-2-methylbutane. E1: 2-methyl-2-butene (Zaitsev, major) and 2-methyl-1-butene.")
     def p3(key, sm, rg, prods, h, pts, why):
         qa(key, sm, rg, prods, ask="reagent", scale=s)
@@ -282,7 +300,7 @@ def build_test():
        [MI(chain(4, double=[(1, 2)], subs={1: [M()], 2: [M()]}), "CC(C)=C(C)C")],
        "Write a reagent that gives the more substituted alkene (Zaitsev).", 3, "A small strong base such as NaOCH₃ or NaOCH₂CH₃ gives the tetrasubstituted Zaitsev alkene.")
     p3("tt_r3", [MI(halide(4, "Br"), "CCCCBr")], ("NaI", ""), [MI(halide(4, "I"), "CCCCI")],
-       "Write the reagent on the arrow. This must be an SN2 reaction.", 3, "NaI: iodide is an excellent nucleophile (SN2).")
+       "Write the reagent on the arrow.", 3, "NaI: iodide is an excellent nucleophile (SN2).")
     p3("tt_r4", [MI(ring(6, subs={0: [("OH", "plain"), M()]}), "CC1(O)CCCCC1")], ("conc. H2SO4", "heat"), [MI(r6z(), "CC1=CCCCC1")],
        "Write the reagent(s) on the arrow.", 3, "Conc. H₂SO₄ with heat dehydrates a tertiary alcohol (E1) to the Zaitsev alkene.")
     p3("tt_r5", [MI(halide(5, "OH"), "CCCCCO")], ("HBr", ""), [MI(halide(5, "Br"), "CCCCCBr")],
@@ -293,21 +311,17 @@ def build_test():
     render("a_tt_r6", [LBL(n), MI(chain(5, subs={1: [("OH", "plain"), M()]}), "CCCC(C)(C)O"), ARR("HBr"), MI(pbr(), "CC(C)(Br)CCC"), ARR("t-BuOK"), MI(ph(), "C=C(C)CCC")], scale=s)
     pl.p3.append(dict(key="tt_r6", hint=hint("Two steps. Write the reagent on each arrow and draw the intermediate.", 5),
                       why="Step 1: HBr gives the tertiary bromide (SN1). Step 2: t-BuOK gives the Hofmann alkene (E2).", pts=5))
-    n = nextnum("tt_r7")
-    render("q_tt_r7", [LBL(n), MI(ring(5, subs={0: [("OCH3", "plain")]}), "COC1CCCC1")], scale=0.34)
-    pl.p3.append(dict(key="tt_r7", text=True, pts=4,
-                      hint=hint("Make this ether by an SN2 reaction. Name the alkyl halide and the alkoxide you would use, and say in one sentence why the other possible pair would not work.", 4),
-                      why="Use CH₃I with sodium cyclopentoxide (SN2 at the methyl carbon). NaOCH₃ with bromocyclopentane would mostly give E2 (cyclopentene): the halide is secondary and methoxide is a strong base."))
+    ether_item(pl, "tt_r7", 5, "cyclopentane")
     sub = ring(6, subs={0: [("Br", "plain"), M()]})
     hh = add_h(sub, 1, 150)
     prompt("tt_m1", [MI(r6br(), "CC1(Br)CCCCC1")], ("NaOCH2CH3", ""), [MI(r6z(), "CC1=CCCCC1")], scale=0.32)
     mech_e2("tt_m1", sub, hh, 1, 0, find(sub, "Br"), ethoxide(), 2, r6z(), mech.ethanol())
-    pl.p4.append(dict(key="tt_m1", hint=hint("Draw the E2 mechanism for this reaction with curved arrows. Show an H and the Br anti to each other.", 5), pts=5,
+    pl.p4.append(dict(key="tt_m1", hint=hint("Draw the mechanism for this reaction with curved arrows. Show every bond that breaks and every bond that forms.", 5), pts=5,
                       why="The ethoxide removes an H from the ring carbon next to the C–Br carbon while Br⁻ leaves, forming the more substituted alkene."))
     sub2 = halide(4, "Cl")
     prompt("tt_m2", [MI(halide(4, "Cl"), "CCCCCl")], ("NaCN", ""), [MI(halide(4, "CN"), "CCCCC#N")], scale=0.32)
     mech_sn2("tt_m2", sub2, 3, 4, "CN", -1, halide(4, "CN"), "Cl")
-    pl.p4.append(dict(key="tt_m2", hint=hint("Draw the SN2 mechanism for this reaction with curved arrows. Show the nucleophile attacking from the back side.", 5), pts=5,
+    pl.p4.append(dict(key="tt_m2", hint=hint("Draw the mechanism for this reaction with curved arrows. Show every bond that breaks and every bond that forms.", 5), pts=5,
                       why="One concerted step: cyanide attacks the carbon from the side opposite Cl while Cl⁻ leaves."))
     pl.p5.append(dict(num=W.COUNT["tt"] + 1, text="Explain in one or two sentences why a tertiary alkyl halide does not react by an SN2 reaction.", pts=2,
                       why="Three alkyl groups crowd the carbon bonded to the halogen, so the nucleophile cannot reach the back side of that carbon."))

@@ -92,7 +92,7 @@ r5h = lambda: ring(5, subs={0: [("", "double")]})
 
 
 def hint(text, pts):
-    return "%s (%d pts)" % (text, pts)
+    return text
 
 
 # ------------------------------------------------------------------ the practice test (prefix 'pt')

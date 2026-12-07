@@ -47,13 +47,20 @@ def _label_r(label):
     return 0.3 if len(label) <= 1 else 0.3 + 0.12 * (len(label) - 1)
 
 
+def _in_box(pt, x, y, grow=0.02):
+    b = skel.BOX.get((round(x, 3), round(y, 3)))
+    if b is None:
+        return False
+    return b[0] - grow < pt[0] < b[1] + grow and b[2] - grow < pt[1] < b[3] + grow
+
+
 def _tighten(q, p):
     """Move the tip of an arrow that ends on an atom to just outside that atom's label."""
     best = min(skel.ATOMS, key=lambda a: math.hypot(a[0] - q[0], a[1] - q[1]), default=None)
     if best is None or math.hypot(best[0] - q[0], best[1] - q[1]) > 1.0:
         return q
-    r = _label_r(best[2]) if best[2] else 0.2
     d = math.hypot(q[0] - best[0], q[1] - best[1]) or 1.0
+    r = skel.ray_r(best[0], best[1], (q[0] - best[0]) / d, (q[1] - best[1]) / d, 0.05) if best[2] else 0.2
     return (best[0] + r * (q[0] - best[0]) / d, best[1] + r * (q[1] - best[1]) / d), best
 
 
@@ -81,8 +88,11 @@ def clash(p, q, rad, tgt=None, clear=0.13, own=None):
                     return ("hugs its own bond", round(pt[0], 2), round(pt[1], 2))
             elif d < clear:
                 return ("bond", round(pt[0], 2), round(pt[1], 2))
+        for (x0, x1, y0, y1) in TEXTS:
+            if k >= 6 and x0 - 0.05 < pt[0] < x1 + 0.05 and y0 - 0.05 < pt[1] < y1 + 0.05:
+                return ("text", round(pt[0], 2), round(pt[1], 2))
         for (x, y, lab) in skel.ATOMS:
-            if k >= 6 and lab and math.hypot(pt[0] - x, pt[1] - y) < _label_r(lab) - 0.02 and (tgt is None or (x, y) != (tgt[0], tgt[1])):
+            if k >= 6 and lab and _in_box(pt, x, y) and (tgt is None or (x, y) != (tgt[0], tgt[1])):
                 return ("label " + lab, round(pt[0], 2), round(pt[1], 2))
     return None
 
@@ -138,7 +148,7 @@ def _place(rec):
         if isinstance(out[0], tuple):
             qq, tgt = out
             tg = (tgt[0], tgt[1])
-            for r in [rad] + [s * k for k in (0.3, 0.45, 0.6, 0.8) for s in ((1 if rad > 0 else -1), (-1 if rad > 0 else 1))]:
+            for r in [rad] + [s * k for k in (0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.7) for s in ((1 if rad > 0 else -1), (-1 if rad > 0 else 1))]:
                 if clash(p, qq, r, tg, own=own) is None:
                     return p, qq, r, None
             return p, qq, rad, clash(p, qq, rad, tg, own=own)
@@ -146,14 +156,15 @@ def _place(rec):
         ref = rec.get("at") or q                         # the atom the arrow is meant to point at (default: the one nearest its tip)
         best = min(skel.ATOMS, key=lambda a: math.hypot(a[0] - ref[0], a[1] - ref[1]))
         if math.hypot(best[0] - ref[0], best[1] - ref[1]) <= 1.0:
-            r = (_label_r(best[2]) - 0.04) if best[2] else 0.2
             tgt = (best[0], best[1])
             sgn = 1 if rad > 0 else -1
             for dpv in (0.0, 0.05, 0.1, 0.15):
                 pp = _off(p0, own, dpv)
                 cands = []
                 for th in range(0, 360, 6):
-                    qq = (tgt[0] + r * math.cos(math.radians(th)), tgt[1] + r * math.sin(math.radians(th)))
+                    cx_, cy_ = math.cos(math.radians(th)), math.sin(math.radians(th))
+                    r = skel.ray_r(tgt[0], tgt[1], cx_, cy_, 0.05) if best[2] else 0.2
+                    qq = (tgt[0] + r * cx_, tgt[1] + r * cy_)
                     if math.hypot(qq[0] - pp[0], qq[1] - pp[1]) < 0.4:
                         continue                       # too short to read as an arrow
                     for mag in (0.25, 0.35, 0.5, 0.65, 0.8, 1.0, 1.3):
@@ -171,7 +182,7 @@ def _place(rec):
     tipb = _own_bond(q)
     for dp, dq in ((0.0, 0.0), (0.04, 0.0), (0.0, 0.04), (0.04, 0.04), (0.08, 0.04), (0.04, 0.08), (0.08, 0.08), (0.12, 0.06), (0.12, 0.12), (0.16, 0.1), (0.2, 0.1), (0.26, 0.1)):
         pp, qq = _off(p0, own, dp), _off(q, tipb, dq)
-        for r in [rad] + [s * m_ for m_ in (0.3, 0.45, 0.6, 0.8, 1.0, 1.3) for s in ((1 if rad > 0 else -1), (-1 if rad > 0 else 1))]:
+        for r in [rad] + [s * m_ for m_ in (0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.7) for s in ((1 if rad > 0 else -1), (-1 if rad > 0 else 1))]:
             if clash(pp, qq, r, own=_own_bond(pp) if own else None) is None:
                 return pp, qq, r, None
     return p0, q, rad, clash(p0, q, rad, own=own)
@@ -197,7 +208,18 @@ def canvas(w, h, xlim, ylim):
     return fig, ax
 
 
+TEXTS = []        # boxes of the captions, headings and + signs in the picture, so arrows can keep clear of them
+
+
 def T(ax, x, y, s, size=12, color=INK, ha="center", va="center", **kw):
+    try:
+        if color != TEAL:                                   # only the step headings matter here
+            raise ValueError
+        w, h = skel._text_size(ax, s, size)
+        x0 = x - w / 2 if ha == "center" else (x if ha == "left" else x - w)
+        TEXTS.append((x0, x0 + w, y - h / 2, y + h / 2))
+    except Exception:
+        pass
     ax.text(x, y, s, ha=ha, va=va, fontsize=size, color=color, family=FONT, **kw)
 
 

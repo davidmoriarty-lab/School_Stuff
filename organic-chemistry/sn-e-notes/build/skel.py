@@ -34,10 +34,77 @@ class Mol:
     def bond(self, i, j, style="plain"):
         self.bonds.append((i, j, style))
 
+    def neighbour_dir(self, i):
+        """Mean unit vector from atom i towards the atoms it is bonded to (None if it has no bonds)."""
+        vx = vy = 0.0
+        n = 0
+        x, y, _ = self.atoms[i]
+        for a, b, _s in self.bonds:
+            if i in (a, b):
+                ox, oy, _l = self.atoms[b if a == i else a]
+                d = math.hypot(ox - x, oy - y) or 1.0
+                vx += (ox - x) / d; vy += (oy - y) / d; n += 1
+        return (vx / n, vy / n) if n else None
+
     def bbox(self):
         xs = [a[0] for a in self.atoms]
         ys = [a[1] for a in self.atoms]
-        return min(xs) - 0.45, max(xs) + 0.45, min(ys) - 0.45, max(ys) + 0.45
+        x0, x1 = min(xs) - 0.45, max(xs) + 0.45
+        for i, (x, y, lab) in enumerate(self.atoms):          # a long label (OCH3) sticks out to one side of its atom
+            if len(lab) > 2:
+                nd = self.neighbour_dir(i)
+                disp, k = display_label(lab, nd)
+                ext = 0.26 * len(disp) - 0.1
+                if nd is not None and nd[0] > 0.2:
+                    x0 = min(x0, x - ext)
+                else:
+                    x1 = max(x1, x + ext)
+        return x0, x1, min(ys) - 0.45, max(ys) + 0.45
+
+
+import re
+_GROUP = re.compile(r"[A-Z][a-z]?[0-9\u2080-\u2089]*")
+
+
+def display_label(lab, nd):
+    """How an atom label is written so that the atom the bond joins (O in OCH3) sits at the end of the bond.
+    nd = mean direction to the bonded atoms.  Returns (text as drawn, index of the bonded group in that text)."""
+    groups = _GROUP.findall(lab)
+    if len(groups) < 2 or "".join(groups) != lab or nd is None:
+        return lab, 0
+    a = next((k for k, g in enumerate(groups) if not g.startswith("H")), 0)       # the bonded atom: the first one that is not H
+    rest = groups[:a] + groups[a + 1:]
+    if nd[0] > 0.2:                                      # bonds to the right: the text grows to the left, bonded atom last
+        order = rest[::-1] + [groups[a]]
+        return "".join(order), len(order) - 1
+    return "".join([groups[a]] + rest), 0                # otherwise the text grows to the right, bonded atom first
+
+
+def _text_size(ax, text, size):
+    """Width and height of text in data units."""
+    r = ax.figure.canvas.get_renderer()
+    t = ax.text(0, 0, text, fontsize=size, family=FONT)
+    bb = t.get_window_extent(r)
+    t.remove()
+    (x0, y0), (x1, y1) = ax.transData.inverted().transform([(bb.x0, bb.y0), (bb.x1, bb.y1)])
+    return x1 - x0, y1 - y0
+
+
+BOX = {}      # (x, y) of an atom -> (x0, x1, y0, y1) of its drawn label, since the last reset
+
+
+def ray_r(x, y, ux, uy, pad=0.06):
+    """Distance from an atom's centre to the edge of its drawn label along (ux, uy) (plus pad); 0.2 for an unlabelled atom."""
+    b = BOX.get((round(x, 3), round(y, 3)))
+    if b is None:
+        return 0.2
+    x0, x1, y0, y1 = b
+    ts = []
+    if ux > 1e-6: ts.append((x1 - x) / ux)
+    elif ux < -1e-6: ts.append((x0 - x) / ux)
+    if uy > 1e-6: ts.append((y1 - y) / uy)
+    elif uy < -1e-6: ts.append((y0 - y) / uy)
+    return min(ts) + pad if ts else 0.2
 
 
 def _polar(x, y, ang, r=1.0):
@@ -115,8 +182,33 @@ SEGS = []     # every bond segment drawn since the last reset (mech.py uses this
 
 def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
     P = lambda i: (m.atoms[i][0] + ox, m.atoms[i][1] + oy)
+    texts = {}
+    for i, (x, y, lab) in enumerate(m.atoms):                 # work out where each label is written and how much room it takes
+        if not lab:
+            continue
+        nd = m.neighbour_dir(i)
+        disp, k = display_label(lab, nd)
+        groups = _GROUP.findall(disp)
+        if "".join(groups) != disp or nd is None:
+            groups, k = [disp], 0
+        wf, hf = _text_size(ax, disp, size)
+        wp = _text_size(ax, "".join(groups[:k]), size)[0] if k else 0.0
+        wa, ha_ = _text_size(ax, groups[k], size)
+        h = max(hf, ha_)
+        tx = x + ox - wp - wa / 2
+        texts[i] = (disp, tx, y + oy)
+        BOX[(round(x + ox, 3), round(y + oy, 3))] = (tx, tx + wf, y + oy - h / 2, y + oy + h / 2)
+
+    def pad(i, tox, toy):
+        x, y = P(i)
+        d = math.hypot(tox - x, toy - y) or 1.0
+        return ray_r(x, y, (tox - x) / d, (toy - y) / d, 0.07) if m.atoms[i][2] else 0.0
     for i, j, st in m.bonds:
-        a, b, (ux, uy) = _shorten(P(i), P(j), m.atoms[i][2], m.atoms[j][2])
+        p_, q_ = P(i), P(j)
+        d_ = math.hypot(q_[0] - p_[0], q_[1] - p_[1])
+        ux, uy = (q_[0] - p_[0]) / d_, (q_[1] - p_[1]) / d_
+        s_, e_ = pad(i, *q_), pad(j, *p_)
+        a, b = (p_[0] + ux * s_, p_[1] + uy * s_), (q_[0] - ux * e_, q_[1] - uy * e_)
         SEGS.append((a, b))
         nx, ny = -uy, ux
         if st in ("plain",):
@@ -139,7 +231,8 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
     for i, (x, y, lab) in enumerate(m.atoms):
         ATOMS.append((x + ox, y + oy, lab))
         if lab:
-            ax.text(x + ox, y + oy, lab, ha="center", va="center", fontsize=size, color=INK, family=FONT, zorder=3)
+            disp, tx, ty = texts[i]
+            ax.text(tx, ty, disp, ha="left", va="center", fontsize=size, color=INK, family=FONT, zorder=3)
     for i, q in getattr(m, "charge", {}).items():
         x, y, lab = m.atoms[i]
         # put the charge on the side away from the bonds
@@ -163,10 +256,11 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
                 g, start = max(gaps)
                 mid = math.radians(start + g / 2)
                 ux, uy = math.cos(mid), math.sin(mid)
-        r = 0.42 if lab else 0.34
+        if lab:                                  # just outside the written label, in the free direction
+            r = ray_r(x + ox, y + oy, ux, uy, 0.0) + 0.17
+        else:
+            r = 0.34
         cx, cy = x + ox + ux * r, y + oy + uy * r
-        if lab and len(lab) > 1:
-            cx += 0.12 * (1 if ux >= 0 else -1) * min(len(lab), 3) / 2
         ax.add_patch(plt.Circle((cx, cy), 0.13, fc="white", ec=INK, lw=1.0, zorder=4))
         ax.text(cx, cy - 0.005, "+" if q > 0 else "–", ha="center", va="center", fontsize=size - 3, color=INK, family=FONT, zorder=5)
 
@@ -177,6 +271,7 @@ PAD_RIGHT = 0.0   # extra room on the right so a long end label (OCH3) is not cl
 def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
     """items: Mol | str ('+', '?', 'text') | ('arrow', above, below) | ('gap', width) | ('lbl', text)
     Writes a PNG.  Returns the figure size (inches)."""
+    BOX.clear()
     # first pass: widths
     plan = []
     x = 0.0

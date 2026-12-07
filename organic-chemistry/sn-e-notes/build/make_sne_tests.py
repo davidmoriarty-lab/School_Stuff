@@ -119,12 +119,12 @@ def build(plan, title, prefix, key):
         p = par(d, after=2)
         run(p, "Name: ________________________________      Date: ____________      Period: ______", 10.5)
     p = par(d, after=0)
-    run(p, "Substitution and Elimination Reactions.  Total: 91 points.  Draw every product that forms. Include stereochemistry only when the question asks for it. "
+    run(p, "Substitution and Elimination Reactions.  Draw every product that forms. Include stereochemistry only when the question asks for it. "
            "Where a question tells you which type of reaction occurs, use that type.", 9, color="333333")
     rule(p)
 
     # ------------------------------------------------ Part I (two columns)
-    part_header(d, "Part I: Multiple Choice", "(2 points each; choose the best answer)")
+    part_header(d, "Part I: Multiple Choice", "(choose the best answer)")
     sec = d.add_section(WD_SECTION.CONTINUOUS)
     set_cols(sec, 2, 0.35)
     for i, q in enumerate(plan.mc, 1):
@@ -187,7 +187,7 @@ def build(plan, title, prefix, key):
     for q in plan.p5:
         p = par(d, before=4, after=1, keep=True)
         run(p, "%d.  " % q["num"], 10, bold=True)
-        run(p, "%s (%d pts)" % (q["text"], q["pts"]), 10)
+        run(p, q["text"], 10)
         if key:
             p = par(d, left=0.3, after=2); shade(p, "EAF1FB")
             run(p, q["why"], 9, color="1F4E79")

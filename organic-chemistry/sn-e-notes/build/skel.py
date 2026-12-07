@@ -59,7 +59,7 @@ class Mol:
                     x0 = min(x0, x - ext)
                 else:
                     x1 = max(x1, x + ext)
-        return x0, x1, min(ys) - 0.45, max(ys) + 0.45
+        return x0, x1, min(ys) - 0.45, max(ys) + (0.8 if self.charge else 0.45)     # room for a charge above the top atom
 
 
 import re
@@ -257,6 +257,8 @@ def draw_mol(ax, m, ox=0.0, oy=0.0, size=11, lw=1.6):
                 mid = math.radians(start + g / 2)
                 ux, uy = math.cos(mid), math.sin(mid)
         if lab:                                  # just outside the written label, in the free direction
+            if abs(ux) < 0.5:                    # straight above/below the letter looks like part of it: tilt to the upper right
+                ux, uy = 0.62, (0.78 if uy >= 0 else -0.78)
             r = ray_r(x + ox, y + oy, ux, uy, 0.0) + 0.17
         else:
             r = 0.34

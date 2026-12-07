@@ -24,7 +24,7 @@ EXPAND = {  # drawn label -> list of (element, [(bond_to_previous_index_in_group
     "CN": [("C", None), ("N", (0, 3))],
     "OEt": [("O", None), ("C", (0, 1)), ("C", (1, 1))],
     "OCH3": [("O", None), ("C", (0, 1))],
-    "C": [("C", None)], "H": [("H", None)], "O": [("O", None)], "HO": [("O", None)],
+    "CH3": [("C", None)], "C": [("C", None)], "H": [("H", None)], "O": [("O", None)], "HO": [("O", None)],
     "H₂O": [("O", None)], "OH₂": [("O", None)],
     "SH": [("S", None)], "HS": [("S", None)], "SCH3": [("S", None), ("C", (0, 1))],
 }

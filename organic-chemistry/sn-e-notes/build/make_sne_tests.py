@@ -119,8 +119,7 @@ def build(plan, title, prefix, key):
         p = par(d, after=2)
         run(p, "Name: ________________________________      Date: ____________      Period: ______", 10.5)
     p = par(d, after=0)
-    run(p, "Substitution and Elimination Reactions.  Draw every product that forms. Include stereochemistry only when the question asks for it. "
-           "Where a question tells you which type of reaction occurs, use that type.", 9, color="333333")
+    run(p, "Substitution and Elimination Reactions.  Draw every product that forms. Include stereochemistry only when the question asks for it.", 9, color="333333")
     rule(p)
 
     # ------------------------------------------------ Part I (two columns)
@@ -149,13 +148,19 @@ def build(plan, title, prefix, key):
             p = par(d, before=5, after=0, keep=True)
             run(p, q["hint"], 9.5, italic=True)
             if q.get("text"):
-                picture(d, "q_" + q["key"], 3.0, after=0, keep=True)
+                picture(d, ("a_" if key else "q_") + q["key"], 7.1, after=1, keep=not key)
                 if key:
                     p = par(d, left=0.3, after=2); shade(p, "EAF1FB")
                     run(p, q["why"], 9, color="1F4E79")
                 else:
-                    for _ in range(3):
-                        p = par(d, left=0.3, line=19); run(p, "_" * 92, 9, color="999999")
+                    for k, st in enumerate(q["steps"]):
+                        p = par(d, before=2, left=0.2, keep=True)
+                        run(p, st, 9.5)
+                        if k < 2:
+                            blank(d, 52)
+                        else:
+                            for _ in range(2):
+                                p = par(d, left=0.3, line=19); run(p, "_" * 92, 9, color="999999")
                 continue
             picture(d, ("a_" if key else "q_") + q["key"], 7.1, after=1)
             if key:

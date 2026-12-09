@@ -13,6 +13,12 @@ from make_stoich_test import cell_text, shade_cell
 import u6_items as U
 import paths as _paths
 
+# No grey shading anywhere in these documents (keeps them looking plain): turn the shared shading helpers into no-ops.
+import make_stoich_test as _mst
+_mst.shade_cell = lambda *a, **k: None
+_mst.shade = lambda *a, **k: None
+shade_cell = lambda *a, **k: None
+
 OUT = _paths.out(6, "Multiple Choice")
 ATOMIC = ("Atomic masses (g/mol): H 1.01, C 12.01, N 14.01, O 16.00, Na 22.99, Mg 24.31, Al 26.98, S 32.06, Cl 35.45, K 39.10, Ca 40.08, "
           "Fe 55.85, Zn 65.38.   At STP, 1 mol of gas = 22.4 L.")

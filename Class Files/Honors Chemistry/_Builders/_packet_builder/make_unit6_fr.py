@@ -15,6 +15,12 @@ from make_stoich import sf
 import u6_items as U
 import paths as _paths
 
+# No grey shading anywhere in these documents (keeps them looking plain): turn the shared shading helpers into no-ops.
+import make_stoich_test as _mst
+_mst.shade_cell = lambda *a, **k: None
+_mst.shade = lambda *a, **k: None
+shade_cell = lambda *a, **k: None
+
 OUT = _paths.out(6, "Free Response")
 mm, pretty = U.mm, U.pretty
 BCA_SPACE = 1.3     # blank room for the student's own BCA table
@@ -98,7 +104,7 @@ def build(v, key=False, doc=None):
     run(p, nopts("1) Lab: percent of %s in a tablet.  (15 pts)" % pretty(L["active"]), key), 10, bold=True)
     p = fmt(d.add_paragraph(), after=1, keep=True)
     run(p, "A student studies %s that contains %s. A cup holds %s. The student places the cup on a balance, drops in the tablet, and records the total mass "
-           "before the tablet is added and after the fizzing stops. CO₂ escapes from the open cup. The reaction is  %s." % (
+           "of the cup and its contents before the reaction and again after the fizzing stops. CO₂ escapes from the open cup. The reaction is  %s." % (
                L["name"], NAMES[L["active"]], L["cup"], L["eq"]), 9.5)
     data_table(d, [("Mass of the tablet", "%.3f g" % L["mass"]),
                    ("Mass of cup + %s + tablet, before the reaction" % L["cup"], "%.3f g" % L["before"]),

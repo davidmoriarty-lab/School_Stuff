@@ -15,6 +15,12 @@ from make_stoich import sf
 import u6_items as U
 import paths as _paths
 
+# No grey shading anywhere in these documents (keeps them looking plain): turn the shared shading helpers into no-ops.
+import make_stoich_test as _mst
+_mst.shade_cell = lambda *a, **k: None
+_mst.shade = lambda *a, **k: None
+shade_cell = lambda *a, **k: None
+
 OUT = _paths.out(6, "Free Response")
 mm, pretty = U.mm, U.pretty
 BCA_SPACE = 1.3     # blank room for the student's own BCA table

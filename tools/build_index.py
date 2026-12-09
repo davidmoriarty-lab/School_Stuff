@@ -8,9 +8,9 @@ q (question/body), a (answer), why, opts, meta (small dict shown on expand), lin
 import os, json, html
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-MOL = 'organic-chemistry/molecule-database/'
-SNE = 'organic-chemistry/substitution-elimination/'
-QZ = 'organic-chemistry/acids-bases/'
+MOL = 'Class Files/Organic Chemistry/Molecule Database/'
+SNE = 'Class Files/Organic Chemistry/Substitution and Elimination/Problem Bank/'
+QZ = 'Class Files/Organic Chemistry/Acids and Bases/Quizzes/'
 
 
 def load(rel):

@@ -5,7 +5,7 @@ CO2 to the moles, mass and percent by mass of the carbonate or bicarbonate, then
 Question 2 is a BCA-table problem with the mol rxn row, the limiting reactant, theoretical yield, percent yield and the excess left over.
 No percent error anywhere.  Every answer is computed in code (u6_items.py).     python3 make_unit6_fr.py
 """
-import os, sys
+import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from docx.shared import Pt, Inches
 from docx.enum.section import WD_SECTION
@@ -71,6 +71,11 @@ def q2_parts(v, B):
     ]
 
 
+def nopts(t, key):
+    """Student copies show no point values; the teacher key keeps them for grading."""
+    return t if key else re.sub(r"\s*\(\d+ pts?\)", "", t)
+
+
 def build(v, key=False, doc=None):
     L, B = U.lab_data(v), U.bca_data(v)
     d = doc or new_doc()
@@ -90,7 +95,7 @@ def build(v, key=False, doc=None):
 
     # ---- question 1
     p = fmt(d.add_paragraph(), before=3, after=1, keep=True)
-    run(p, "1) Lab: percent of %s in a tablet.  (15 pts)" % pretty(L["active"]), 10, bold=True)
+    run(p, nopts("1) Lab: percent of %s in a tablet.  (15 pts)" % pretty(L["active"]), key), 10, bold=True)
     p = fmt(d.add_paragraph(), after=1, keep=True)
     run(p, "A student studies %s that contains %s. A cup holds %s. The student places the cup on a balance, drops in the tablet, and records the total mass "
            "before the tablet is added and after the fizzing stops. CO₂ escapes from the open cup. The reaction is  %s." % (
@@ -99,11 +104,11 @@ def build(v, key=False, doc=None):
                    ("Mass of cup + %s + tablet, before the reaction" % L["cup"], "%.3f g" % L["before"]),
                    ("Mass of cup + contents, after the fizzing stops", "%.3f g" % L["after"])], indent=0.0)
     space(d, 0.02)
-    part_lines(d, [(a, b, c, h * HSCALE) for a, b, c, h in q1_parts(v, L, key)], key, fs=9.5)
+    part_lines(d, [(a, nopts(b, key), c, h * HSCALE) for a, b, c, h in q1_parts(v, L, key)], key, fs=9.5)
 
     # ---- question 2
     p = fmt(d.add_paragraph(), before=5, after=1, keep=True)
-    run(p, "2) BCA table.  (15 pts)", 10, bold=True)
+    run(p, nopts("2) BCA table.  (15 pts)", key), 10, bold=True)
     p = fmt(d.add_paragraph(), after=1, keep=True)
     left, right = B["eq"]
     a, b = left[0][1], left[1][1]
@@ -111,7 +116,7 @@ def build(v, key=False, doc=None):
         B["story"], sf(B["g"][a], 3), pretty(a), sf(B["g"][b], 3), pretty(b), B["text"]), 9.5)
     parts = q2_parts(v, B)
     for lab, text, ans, h in parts:
-        part_lines(d, [(lab, text, ans, h * HSCALE)], key, fs=9.5)
+        part_lines(d, [(lab, nopts(text, key), ans, h * HSCALE)], key, fs=9.5)
         if lab == "b.":
             if key:
                 bca_table(d, B["rx"], header="filled", filled=True, row_h=0.22, indent=0.0)

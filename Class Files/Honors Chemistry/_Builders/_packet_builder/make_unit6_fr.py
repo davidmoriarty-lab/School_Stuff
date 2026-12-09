@@ -104,7 +104,7 @@ def build(v, key=False, doc=None):
     run(p, nopts("1) Lab: percent of %s in a tablet.  (15 pts)" % pretty(L["active"]), key), 10, bold=True)
     p = fmt(d.add_paragraph(), after=1, keep=True)
     run(p, "A student studies %s that contains %s. A cup holds %s. The student places the cup on a balance, drops in the tablet, and records the total mass "
-           "before the tablet is added and after the fizzing stops. CO₂ escapes from the open cup. The reaction is  %s." % (
+           "of the cup and its contents before the reaction and again after the fizzing stops. CO₂ escapes from the open cup. The reaction is  %s." % (
                L["name"], NAMES[L["active"]], L["cup"], L["eq"]), 9.5)
     data_table(d, [("Mass of the tablet", "%.3f g" % L["mass"]),
                    ("Mass of cup + %s + tablet, before the reaction" % L["cup"], "%.3f g" % L["before"]),

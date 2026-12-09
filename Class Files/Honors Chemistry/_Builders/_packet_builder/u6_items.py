@@ -333,12 +333,12 @@ def mc_version(v):
 LABS = {
     "A": dict(name="an Alka-Seltzer tablet", sample="the tablet", active="NaHCO3", acid="vinegar (CH₃COOH)",
               eq="NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂", cup="vinegar", mass=3.302, cup_v=78.420, co2=0.962, err="d"),
-    "B": dict(name="an antacid tablet", sample="the tablet", active="CaCO3", acid="hydrochloric acid",
-              eq="CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂", cup="hydrochloric acid", mass=1.602, cup_v=64.182, co2=0.503, err="w"),
-    "C": dict(name="an effervescent tablet", sample="the tablet", active="KHCO3", acid="citric acid solution",
-              eq="KHCO₃ + HCl → KCl + H₂O + CO₂", cup="hydrochloric acid", mass=2.804, cup_v=71.563, co2=0.862, err="s"),
-    "D": dict(name="a stomach-acid tablet", sample="the tablet", active="MgCO3", acid="hydrochloric acid",
-              eq="MgCO₃ + 2HCl → MgCl₂ + H₂O + CO₂", cup="hydrochloric acid", mass=1.803, cup_v=69.371, co2=0.704, err="d"),
+    "B": dict(name="an antacid tablet", sample="the tablet", active="NaHCO3", acid="hydrochloric acid",
+              eq="NaHCO₃ + HCl → NaCl + H₂O + CO₂", cup="hydrochloric acid", mass=2.150, cup_v=64.182, co2=0.690, err="w"),
+    "C": dict(name="an effervescent tablet", sample="the tablet", active="NaHCO3", acid="vinegar (CH₃COOH)",
+              eq="NaHCO₃ + CH₃COOH → NaCH₃COO + H₂O + CO₂", cup="vinegar", mass=3.050, cup_v=71.563, co2=0.870, err="s"),
+    "D": dict(name="a fizzing tablet", sample="the tablet", active="NaHCO3", acid="hydrochloric acid",
+              eq="NaHCO₃ + HCl → NaCl + H₂O + CO₂", cup="hydrochloric acid", mass=1.904, cup_v=69.371, co2=0.640, err="d"),
 }
 ERRORS = {   # (statement, effect, explanation)
     "d": ("Some of the CO₂ stays dissolved in the liquid instead of escaping.", "too low",

@@ -148,9 +148,9 @@ def item_pct(rx, a, b, g, actual, nsf=3):
     right = 100 * actual / theo
     assert 70 < right < 95
     rs, wr = fmt_unique(right, [100 * theo / actual, 100 * actual / g, 100 - right, 100 * actual / (theo * 1.0) * 2], "", nsf, pct=True)
-    q = ("For %s, %s g of %s react with an excess of the other reactant and %s g of %s are collected. What is the percent yield of %s? "
-         "(Hint: start from the mass of %s to find the theoretical yield of %s, then compare it with the actual yield.)") % (
-        rx.text, sf(g, nsf), pretty(a), sf(actual, 3), pretty(b), pretty(b), pretty(a), pretty(b))
+    q = ("For %s, %s g of %s react with an excess of the other reactant and %s g of %s are collected. What is the percent yield? "
+         "(Hint: you are starting with a mass of %s and finding the percent yield of %s.)") % (
+        rx.text, sf(g, nsf), pretty(a), sf(actual, 3), pretty(b), pretty(a), pretty(b))
     why = "Theoretical: %s g ÷ %s × (%d/%d) × %s = %s g %s. Percent yield = %s ÷ %s × 100 = %s%%." % (
         sf(g, nsf), sf(mm(a), 4), cb, ca, sf(mm(b), 4), sf(theo, 3), pretty(b), sf(actual, 3), sf(theo, 3), sf(right, 3))
     return dict(q=q, right=rs, wrong=wr, why=why, fig=None, val=right, theo=theo)

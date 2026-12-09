@@ -51,7 +51,7 @@ jobs:
           # The class library (read-only teaching files)
           $lib = "$out/library"
           New-Item -ItemType Directory -Force $lib | Out-Null
-          foreach ($p in "index.html","simulations","chemistry_notes","notes-app","organic-chemistry","4-year-course-planner","ap-chemistry","honors-chemistry") {
+          foreach ($p in "index.html","simulations","Class Files","notes-app","4-year-course-planner") {
             if (Test-Path $p) { Copy-Item -Recurse -Force $p $lib }
           }
           foreach ($must in "server.js", ".next/server", ".next/static", "node/node.exe", "node_modules/better-sqlite3") {

@@ -16,7 +16,7 @@ GitHub holds the code; a GitHub Actions job builds a Windows zip that contains e
 - `app/`         the Next.js app (started life as the Test Scoring Tracker)
 - `packaging/`   launcher (`Start App.bat`) and read-me that go in the zip
 - `.github/workflows/build-windows-package.yml`   builds `ClassroomApp-windows.zip`
-- everything else (index.html, simulations, chemistry_notes, ...) is the class library; it is copied into the zip's `library/` folder
+- everything else (index.html, simulations, Class Files, ...) is the class library; it is copied into the zip's `library/` folder
 
 ## Phases (status)
 1. Foundation: merge, package build, Settings page, shell, backups. **Done**

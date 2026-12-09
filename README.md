@@ -7,10 +7,10 @@ One page searches all molecules, problems and quiz questions, with filters by co
 
 | Folder | Contents |
 |---|---|
-| `organic-chemistry/acids-bases/` | 40-question quiz (acids and bases via ARIO, plus branched-alkane nomenclature) and answer key |
-| `organic-chemistry/molecule-database/` | 500 drawn molecules with verified IUPAC names, CSV/JSON, and a molecule-only gallery |
-| `organic-chemistry/substitution-elimination/` | 100 SN1/SN2/E1/E2 free-response problems with schemes and answer key |
-| `organic-chemistry/_shared/` | Structure-drawing code shared by the organic projects |
+| `Class Files/Organic Chemistry/Acids and Bases/Quizzes/` | 40-question quiz (acids and bases via ARIO, plus branched-alkane nomenclature) and answer key |
+| `Class Files/Organic Chemistry/Molecule Database/` | 500 drawn molecules with verified IUPAC names, CSV/JSON, and a molecule-only gallery |
+| `Class Files/Organic Chemistry/Substitution and Elimination/` | 100 SN1/SN2/E1/E2 free-response problems with schemes and answer key |
+| `Class Files/Organic Chemistry/_shared/` | Structure-drawing code shared by the organic projects |
 | `simulations/enthalpy-dissolution-lab/` | Enthalpy of Dissolution Virtual Lab (moved from the repo root) |
 | `simulations/periodic-table-highway/` | Periodic Table Highway: a lane-switching driving game for learning element symbols (single page, with tests) |
 | `simulations/reaction-explorer/` | Reaction Explorer: slow-motion particle collisions with electron clouds, forces, energy diagrams, bond energy curves, Maxwell–Boltzmann distributions and kinetics, for Honors, AP and Organic (classroom demo, with tests) |
@@ -22,9 +22,9 @@ One page searches all molecules, problems and quiz questions, with filters by co
 | `simulations/chirality-chairs/` | Chirality and Chairs: 8 chirality problems (find the chiral centers, assign R/S, with a real CIP engine) and 4 cyclohexane problems (drag substituents onto a chair template, then the ring flip), different for every student (open `index.html`, no install) |
 | `simulations/digestive-system-builder/` | Digestive System Builder: students build a digestive system on a snapping grid, feed it, and get a nutrient analysis and a report of what went wrong, for Anatomy & Physiology (with sound effects and tests) |
 | `notes-app/` | **Interactive Notes**: a local, single-file web app (open `notes-app/index.html` in Chrome, no install). Write on notes pages with pen/highlighter/text, keep separate writing for each class on the same shared notes, embed the simulations above, import PDFs as pages, and export PDF/PNG for Schoology and FigJam. See `notes-app/README.md` |
-| `chemistry_notes/` | Guided notes: honors packets (units 0 to 7, student and teacher editions) with the packet builder, nomenclature notes, and AP equilibrium notes |
+| `Class Files/` | All class materials, organized Class → Unit → Notes / Slides / Practice / Sample Tests / Multiple Choice / Free Response / Labs. See `Class Files/README.md` |
+| `Lesson Plans and Observations/` | Lesson plans written for observations |
 | `4-year-course-planner/` | Student course planner (`wcs-planner.html`) and school setup tool (`course-builder.html`), with course catalog config, plan and reference documents |
-| `honors-chemistry/`, `ap-chemistry/` | Reserved for those courses |
 | `tools/build_index.py` | Rebuilds the master `index.html` |
 
 ## Keeping the index current

@@ -9,7 +9,7 @@ import type { Entry, RootKey } from "./libraryShared";
 export { ROOT_LABEL, PREVIEWABLE, filesUrl } from "./libraryShared";
 export type { Entry, RootKey } from "./libraryShared";
 
-const CLASS_TOP = new Set(["index.html", "simulations", "chemistry_notes", "organic-chemistry", "4-year-course-planner", "ap-chemistry", "honors-chemistry"]);
+const CLASS_TOP = new Set(["index.html", "simulations", "Class Files", "4-year-course-planner"]);
 const SKIP = new Set(["node_modules", ".git", "dist", ".next", "__pycache__"]);
 
 export const rootDir = (r: RootKey) =>

@@ -148,7 +148,7 @@ def item_pct(rx, a, b, g, actual, nsf=3):
     ca, cb = rx.c[a], rx.c[b]
     theo = g / mm(a) * cb / ca * mm(b)
     right = 100 * actual / theo
-    assert 70 < right < 95
+    assert 60 < right < 95
     rs, wr = fmt_unique(right, [100 * theo / actual, 100 * actual / g, 100 - right, 100 * actual / (theo * 1.0) * 2], "", nsf, pct=True)
     q = ("For %s, %s g of %s react with an excess of the other reactant and %s g of %s are collected. What is the percent yield? "
          "(Hint: you are starting with a mass of %s and finding the percent yield of %s.)") % (
@@ -274,10 +274,10 @@ def item_particles(rx, a, na, b, nb, path, seed):
 # Every version uses the SAME reactions and the same ten questions; only the starting numbers change.
 MC_NUMBERS = {
     #       1 mol Al  2 mol KClO3  3 g C3H8  4 L H2  5 g C2H6  6 g H2O2  7 (N2, H2) particles  9 (g Al, g O2)   10 (g Mg, actual g MgO)
-    "A": dict(n1=6.0, n2=0.400, g3=22.0, L4=33.6, g5=15.0, g6=17.0, part=(3, 7), lr=(5.00, 5.00), pct=(6.00, 8.50), seed=11),
-    "B": dict(n1=8.0, n2=0.600, g3=44.1, L4=22.4, g5=30.0, g6=34.0, part=(2, 5), lr=(8.00, 6.00), pct=(8.00, 11.0), seed=7),
-    "C": dict(n1=5.0, n2=0.250, g3=11.0, L4=44.8, g5=9.00, g6=8.50, part=(2, 4), lr=(3.00, 4.00), pct=(4.50, 6.50), seed=3),
-    "D": dict(n1=9.0, n2=0.800, g3=33.0, L4=67.2, g5=24.0, g6=51.0, part=(3, 6), lr=(10.0, 8.00), pct=(10.0, 13.8), seed=5),
+    "A": dict(n1=6.0, n2=0.400, g3=22.0, L4=33.6, g5=15.0, g6=17.0, part=(3, 7), lr=(5.00, 5.00), pct=(6.00, 6.80), seed=11),
+    "B": dict(n1=8.0, n2=0.600, g3=44.1, L4=22.4, g5=30.0, g6=34.0, part=(2, 5), lr=(8.00, 6.00), pct=(8.00, 10.0), seed=7),
+    "C": dict(n1=5.0, n2=0.250, g3=11.0, L4=44.8, g5=9.00, g6=8.50, part=(2, 4), lr=(3.00, 4.00), pct=(4.50, 6.10), seed=3),
+    "D": dict(n1=9.0, n2=0.800, g3=33.0, L4=67.2, g5=24.0, g6=51.0, part=(3, 6), lr=(10.0, 8.00), pct=(10.0, 14.6), seed=5),
 }
 
 

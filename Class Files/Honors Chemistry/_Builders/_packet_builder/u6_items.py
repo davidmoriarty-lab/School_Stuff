@@ -63,6 +63,8 @@ def fmt_unique(right, cands, unit, nsf, pct=False):
     out = []
     for c in cands:
         s = f(c)
+        if abs(c - right) < 0.02 * abs(right):        # a wrong choice almost equal to the right one would be unfair
+            continue
         if s != rs and s not in out:
             out.append(s)
     assert len(out) >= 3, (rs, out)
@@ -146,7 +148,7 @@ def item_pct(rx, a, b, g, actual, nsf=3):
     ca, cb = rx.c[a], rx.c[b]
     theo = g / mm(a) * cb / ca * mm(b)
     right = 100 * actual / theo
-    assert 70 < right < 95
+    assert 60 < right < 95
     rs, wr = fmt_unique(right, [100 * theo / actual, 100 * actual / g, 100 - right, 100 * actual / (theo * 1.0) * 2], "", nsf, pct=True)
     q = ("For %s, %s g of %s react with an excess of the other reactant and %s g of %s are collected. What is the percent yield? "
          "(Hint: you are starting with a mass of %s and finding the percent yield of %s.)") % (
@@ -269,61 +271,31 @@ def item_particles(rx, a, na, b, nb, path, seed):
 
 
 # ---------------------------------------------------------------- the four MC versions
+# Every version uses the SAME reactions and the same ten questions; only the starting numbers change.
+MC_NUMBERS = {
+    #       1 mol Al  2 mol KClO3  3 g C3H8  4 L H2  5 g C2H6  6 g H2O2  7 (N2, H2) particles  9 (g Al, g O2)   10 (g Mg, actual g MgO)
+    "A": dict(n1=6.0, n2=0.400, g3=22.0, L4=33.6, g5=15.0, g6=17.0, part=(3, 7), lr=(5.00, 5.00), pct=(6.00, 8.50), seed=11),
+    "B": dict(n1=8.0, n2=0.600, g3=44.1, L4=22.4, g5=30.0, g6=34.0, part=(2, 5), lr=(8.00, 6.00), pct=(8.00, 10.0), seed=7),
+    "C": dict(n1=5.0, n2=0.250, g3=11.0, L4=44.8, g5=9.00, g6=8.50, part=(2, 4), lr=(3.00, 4.00), pct=(4.50, 6.10), seed=3),
+    "D": dict(n1=9.0, n2=0.800, g3=33.0, L4=67.2, g5=24.0, g6=51.0, part=(3, 6), lr=(10.0, 8.00), pct=(10.0, 11.3), seed=5),
+}
+
+
 def mc_version(v):
-    i = VERSIONS.index(v)
+    N = MC_NUMBERS[v]
     figpath = os.path.join(IMG, "u6mc_particles_%s.png" % v)
-    if v == "A":
-        items = [
-            item_mol_mol(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", "Al2O3", 6.0),
-            item_mol_g(R([(2, "KClO3")], [(2, "KCl"), (3, "O2")]), "KClO3", "O2", 0.400),
-            item_g_mol(R([(1, "C3H8"), (5, "O2")], [(3, "CO2"), (4, "H2O")]), "C3H8", "CO2", 22.0),
-            item_L_g(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "H2", "NH3", 33.6),
-            item_g_g(R([(2, "C2H6"), (7, "O2")], [(4, "CO2"), (6, "H2O")]), "C2H6", "CO2", 15.0),
-            item_g_L(R([(2, "H2O2")], [(2, "H2O"), (1, "O2")]), "H2O2", "O2", 17.0),
-            item_particles(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "N2", 3, "H2", 7, figpath, 11),
-            item_ion("Mg", 12, 2, "Magnesium", "oxygen", "magnesium oxide, MgO"),
-            item_limiting(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", 5.00, "O2", 5.00),
-            item_pct(R([(2, "Mg"), (1, "O2")], [(2, "MgO")]), "Mg", "MgO", 6.00, 8.50),
-        ]
-    elif v == "B":
-        items = [
-            item_mol_mol(R([(2, "H2S"), (3, "O2")], [(2, "SO2"), (2, "H2O")]), "O2", "SO2", 4.5),
-            item_mol_g(R([(2, "NaHCO3")], [(1, "Na2CO3"), (1, "H2O"), (1, "CO2")]), "NaHCO3", "CO2", 0.600),
-            item_g_mol(R([(2, "C2H2"), (5, "O2")], [(4, "CO2"), (2, "H2O")]), "C2H2", "CO2", 26.0),
-            item_L_g(R([(2, "Na"), (1, "Cl2")], [(2, "NaCl")]), "Cl2", "NaCl", 11.2),
-            item_g_g(R([(1, "CH4"), (2, "O2")], [(1, "CO2"), (2, "H2O")]), "CH4", "H2O", 24.0),
-            item_g_L(R([(2, "KClO3")], [(2, "KCl"), (3, "O2")]), "KClO3", "O2", 24.5),
-            item_particles(R([(2, "H2"), (1, "O2")], [(2, "H2O")]), "H2", 5, "O2", 3, figpath, 7),
-            item_ion("Ca", 20, 2, "Calcium", "chlorine", "calcium chloride, CaCl₂"),
-            item_limiting(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "N2", 14.0, "H2", 2.00),
-            item_pct(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", "Al2O3", 5.40, 9.00),
-        ]
-    elif v == "C":
-        items = [
-            item_mol_mol(R([(2, "Al"), (3, "S")], [(1, "Al2S3")]), "S", "Al2S3", 4.5),
-            item_mol_g(R([(2, "H2O2")], [(2, "H2O"), (1, "O2")]), "H2O2", "O2", 0.800),
-            item_g_mol(R([(2, "C4H10"), (13, "O2")], [(8, "CO2"), (10, "H2O")]), "C4H10", "CO2", 29.0),
-            item_L_g(R([(1, "C3H8"), (5, "O2")], [(3, "CO2"), (4, "H2O")]), "O2", "CO2", 56.0),
-            item_g_g(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", "Al2O3", 13.5),
-            item_g_L(R([(1, "Zn"), (2, "HCl")], [(1, "ZnCl2"), (1, "H2")]), "HCl", "H2", 14.6),
-            item_particles(R([(1, "CH4"), (2, "O2")], [(1, "CO2"), (2, "H2O")]), "CH4", 3, "O2", 5, figpath, 3),
-            item_ion("Al", 13, 3, "Aluminum", "oxygen", "aluminum oxide, Al₂O₃"),
-            item_limiting(R([(3, "Mg"), (1, "N2")], [(1, "Mg3N2")]), "Mg", 6.00, "N2", 3.00),
-            item_pct(R([(2, "Al"), (1, "Fe2O3")], [(1, "Al2O3"), (2, "Fe")]), "Al", "Fe", 5.40, 9.50),
-        ]
-    else:
-        items = [
-            item_mol_mol(R([(4, "NH3"), (5, "O2")], [(4, "NO"), (6, "H2O")]), "O2", "H2O", 7.5),
-            item_mol_g(R([(2, "H2O")], [(2, "H2"), (1, "O2")]), "H2O", "O2", 1.50),
-            item_g_mol(R([(2, "C6H6"), (15, "O2")], [(12, "CO2"), (6, "H2O")]), "C6H6", "CO2", 39.0),
-            item_L_g(R([(4, "Fe"), (3, "O2")], [(2, "Fe2O3")]), "O2", "Fe2O3", 33.6),
-            item_g_g(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "H2", "NH3", 6.00),
-            item_g_L(R([(1, "C3H8"), (5, "O2")], [(3, "CO2"), (4, "H2O")]), "C3H8", "CO2", 22.0),
-            item_particles(R([(2, "CO"), (1, "O2")], [(2, "CO2")]), "CO", 5, "O2", 3, figpath, 5),
-            item_ion("Na", 11, 1, "Sodium", "chlorine", "sodium chloride, NaCl"),
-            item_limiting(R([(2, "Mg"), (1, "O2")], [(2, "MgO")]), "Mg", 6.00, "O2", 3.00),
-            item_pct(R([(2, "Na"), (1, "Cl2")], [(2, "NaCl")]), "Na", "NaCl", 11.5, 25.0),
-        ]
+    items = [
+        item_mol_mol(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", "Al2O3", N["n1"]),
+        item_mol_g(R([(2, "KClO3")], [(2, "KCl"), (3, "O2")]), "KClO3", "O2", N["n2"]),
+        item_g_mol(R([(1, "C3H8"), (5, "O2")], [(3, "CO2"), (4, "H2O")]), "C3H8", "CO2", N["g3"]),
+        item_L_g(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "H2", "NH3", N["L4"]),
+        item_g_g(R([(2, "C2H6"), (7, "O2")], [(4, "CO2"), (6, "H2O")]), "C2H6", "CO2", N["g5"]),
+        item_g_L(R([(2, "H2O2")], [(2, "H2O"), (1, "O2")]), "H2O2", "O2", N["g6"]),
+        item_particles(R([(1, "N2"), (3, "H2")], [(2, "NH3")]), "N2", N["part"][0], "H2", N["part"][1], figpath, N["seed"]),
+        item_ion("Mg", 12, 2, "Magnesium", "oxygen", "magnesium oxide, MgO"),
+        item_limiting(R([(4, "Al"), (3, "O2")], [(2, "Al2O3")]), "Al", N["lr"][0], "O2", N["lr"][1]),
+        item_pct(R([(2, "Mg"), (1, "O2")], [(2, "MgO")]), "Mg", "MgO", N["pct"][0], N["pct"][1]),
+    ]
     for it in items:
         assert len(it["wrong"]) == 3 and len({it["right"], *it["wrong"]}) == 4, it
     return items

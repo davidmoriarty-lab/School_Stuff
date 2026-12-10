@@ -78,7 +78,7 @@ def build_key():
     p = fmt(d.add_paragraph(), after=3)
     run(p, "Every value is computed in code (atomic masses to 0.01 g/mol, 22.4 L/mol at STP), and every wrong choice is a specific mistake: "
            "an inverted mole ratio, a skipped mole ratio, a skipped molar-mass step, or the wrong species' molar mass. "
-           "The four versions use the same ten-question blueprint, so they are matched in difficulty: "
+           "All four versions use the same reactions and the same ten questions as Version A; only the starting numbers (and the particle counts) change, so they are matched in difficulty: "
            "1 mole to mole (1 step); 2 moles to grams and 3 grams to moles (2 steps); 4 liters to grams, 5 grams to grams and 6 grams to liters (3 steps); "
            "7 particle diagram, limiting reactant (the limiting reactant is the one with MORE particles, so counting particles gives the wrong answer); "
            "8 electron configuration of an ion; 9 limiting reactant from two masses; 10 percent yield from a 3-step theoretical yield.", 9, color="555555")

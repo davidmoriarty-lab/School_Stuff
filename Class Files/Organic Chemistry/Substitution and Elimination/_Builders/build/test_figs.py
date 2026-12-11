@@ -287,10 +287,10 @@ def build_test():
     def p3(key, sm, rg, prods, h, pts, why):
         qa(key, sm, rg, prods, ask="reagent", scale=s)
         pl.p3.append(dict(key=key, hint=hint(h, pts), why=why, pts=pts))
-    p3("tt_r1", [MI(r5br(), "CC1(Br)CCCC1")], ("t-BuOK", ""), [MI(r5h(), "C=C1CCCC1")],
-       "Write a reagent that gives the less substituted alkene (Hofmann).", 3, "t-BuOK: the bulky base gives the Hofmann product.")
     p3("tt_r3", [MI(halide(4, "Br"), "CCCCBr")], ("NaI", ""), [MI(halide(4, "I"), "CCCCI")],
        "Write the reagent on the arrow.", 3, "NaI: iodide is an excellent nucleophile (SN2).")
+    p3("tt_r4", [MI(ring(6, subs={0: [("OH", "plain"), M()]}), "CC1(O)CCCCC1")], ("conc. H2SO4", "heat"), [MI(r6z(), "CC1=CCCCC1")],
+       "Write the reagent(s) on the arrow.", 3, "Conc. H₂SO₄ with heat dehydrates a tertiary alcohol (E1) to the Zaitsev alkene.")
     p3("tt_r5", [MI(halide(5, "OH"), "CCCCCO")], ("HBr", ""), [MI(halide(5, "Br"), "CCCCCBr")],
        "Write the reagent on the arrow.", 3, "HBr: protonation of the OH, then SN2 by bromide.")
     prompt("tt_m1", [MI(chain(4, subs={1: [("Br", "plain"), M()]}), "CC(C)(Br)CC")], ("CH3OH", "heat"),

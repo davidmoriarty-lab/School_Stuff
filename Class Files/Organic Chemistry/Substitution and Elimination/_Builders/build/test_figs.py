@@ -242,10 +242,11 @@ def build_test():
                                                                                  "The Hofmann product is the major product with NaOCH₂CH₃.", "Zaitsev products form only in E1 reactions."],
              why="Zaitsev = more substituted alkene (major with a small base); Hofmann = less substituted alkene (major with a bulky base)."),
         dict(stem="Which substrate is most likely to rearrange when it forms a carbocation?",
-             right="2-bromo-3,3-dimethylbutane", wrong=["2-bromo-2-methylpropane", "2-bromobutane", "bromoethane"],
-             why="The secondary carbocation is next to a quaternary carbon, so a methyl shift gives a more stable tertiary carbocation."),
-        dict(stem="Which base is the bulkiest?",
-             right="t-BuOK", wrong=["NaOCH₃", "NaOCH₂CH₃", "NaOH"], why="The tert-butoxide ion has three methyl groups around the oxygen."),
+             right=(chain(4, subs={1: [("Br", "plain")], 2: [M(), M()]}), "CC(Br)C(C)(C)C"),
+             wrong=[(chain(3, subs={1: [("Br", "plain"), M()]}), "CC(C)(C)Br"), (chain(4, subs={1: [("Br", "plain")]}), "CCC(C)Br"), (halide(2, "Br"), "CCBr")],
+             why="The secondary carbocation is next to a quaternary carbon, so a methyl shift gives a more stable tertiary carbocation.", drawn=True),
+        dict(stem="Which halide ion is the best leaving group?",
+             right="I⁻", wrong=["F⁻", "Cl⁻", "Br⁻"], why="Iodide is the largest and least basic halide, so it is the most stable ion once it leaves."),
         dict(stem="(S)-2-Bromopentane reacts with NaSH by an SN2 reaction. What is the major product?",
              right="(R)-pentane-2-thiol", wrong=["(S)-pentane-2-thiol", "a racemic mixture of pentane-2-thiol", "2-pentene"],
              why="SN2 inverts the stereocenter, and SH and Br both rank first in priority, so S becomes R."),
@@ -259,7 +260,7 @@ def build_test():
              right=(halide(2, "CN"), "CCC#N"), wrong=[(chain(2, double=[(0, 1)]), "C=C"), (halide(2, "OH"), "CCO"), (halide(2, "SH"), "CCS")],
              why="Cyanide is a strong nucleophile and a weak base: SN2 gives propanenitrile.", drawn=True),
         dict(stem="Which reagent would convert tert-butyl bromide into 2-methylpropene with no substitution product?",
-             right="NaOCH₂CH₃", wrong=["H₂O, heat", "CH₃OH, heat", "NaSH"], why="A strong base gives E2 only; the weak nucleophile/base solvents give SN1 as well."),
+             right="NaOCH₂CH₃", wrong=["H₂O", "CH₃OH", "NaSH"], why="A strong base gives E2 only; the weak nucleophile/base solvents give SN1 as well."),
     ]
     _finish_mc(pl, mc, sched, "tt")
     s = SCALE

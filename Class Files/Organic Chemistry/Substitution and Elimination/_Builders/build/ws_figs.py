@@ -287,12 +287,12 @@ def oxonium_on(cat, idx, r_atoms, ang=90, charge=1, with_h=True):
     return m, o
 
 
-def mech_sn1_methanol(key="w3_sn1"):
-    sub = chain(5, subs={1: [("Br", "plain"), ("", "plain")]})
-    cat = chain(5, subs={1: [("", "plain")]})
+def mech_sn1_methanol(key="w3_sn1", n=5):
+    sub = chain(n, subs={1: [("Br", "plain"), ("", "plain")]})
+    cat = chain(n, subs={1: [("", "plain")]})
     cat.charge[1] = 1
     brm = bromide()
-    cat2 = chain(5, subs={1: [("", "plain")]})
+    cat2 = chain(n, subs={1: [("", "plain")]})
     cat2.charge[1] = 1
     meoh = methanol()
     ox, o_idx = oxonium_on(cat, 1, 1, 90)

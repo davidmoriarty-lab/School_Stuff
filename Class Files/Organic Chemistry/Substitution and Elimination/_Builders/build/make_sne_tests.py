@@ -128,10 +128,11 @@ def build(plan, title, prefix, key, mech_space=175):
     set_cols(sec, 2, 0.35)
     for i, q in enumerate(plan.mc, 1):
         p = par(d, before=4, after=1, keep=True)
+        if q.get("drawn"): p.paragraph_format.keep_together = True
         run(p, "%d.  " % i, 10, bold=True)
         run(p, q["stem"], 10)
         if q.get("drawn"):
-            picture(d, q["image"], 3.2, left=0.1, after=1)
+            picture(d, q["image"], 2.8, left=0.1, after=3)
         else:
             for k, o in enumerate(q["opts"]):
                 p = par(d, left=0.25, after=0, keep=(k < 3))

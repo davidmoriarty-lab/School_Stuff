@@ -66,6 +66,15 @@ import re
 _GROUP = re.compile(r"[A-Z][a-z]?[0-9\u2080-\u2089]*")
 
 
+_SUBS = str.maketrans("0123456789", "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089")
+_AFTER_LETTER = re.compile(r"(?<=[A-Za-z)])([0-9]+)")
+
+
+def subscript_formula(text):
+    """Writes the digits in a reagent formula as subscripts: NaOCH2CH3 -> NaOCH₂CH₃, conc. H2SO4 -> conc. H₂SO₄."""
+    return _AFTER_LETTER.sub(lambda m: m.group(1).translate(_SUBS), text)
+
+
 def display_label(lab, nd):
     """How an atom label is written so that the atom the bond joins (O in OCH3) sits at the end of the bond.
     nd = mean direction to the bonded atoms.  Returns (text as drawn, index of the bonded group in that text)."""
@@ -322,6 +331,7 @@ def scheme(items, path, height=None, gap=0.55, size=11, dpi=200, scale=0.55):
                 ax.text(x0 + (bx0 + bx1) / 2, by0 - 0.12, it.caption, ha="center", va="top", fontsize=size - 2, color="#555", family=FONT)
         elif kind == "arrow":
             _, above, below = it[0], it[1], (it[2] if len(it) > 2 else "")
+            above, below = subscript_formula(above), subscript_formula(below)
             ax.annotate("", xy=(x0 + w, mid), xytext=(x0, mid), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.4, shrinkA=0, shrinkB=0))
             for k, line in enumerate(reversed(above.split("\n")) if above else []):
                 ax.text(x0 + w / 2, mid + 0.14 + 0.32 * k, line, ha="center", va="bottom", fontsize=size - 1, color=INK, family=FONT)

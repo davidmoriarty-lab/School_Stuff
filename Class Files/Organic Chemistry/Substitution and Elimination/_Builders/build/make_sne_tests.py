@@ -111,7 +111,7 @@ def part_header(d, text, note=""):
     rule(p)
 
 
-def build(plan, title, prefix, key):
+def build(plan, title, prefix, key, mech_space=175):
     d = new_doc("Organic Chemistry  •  %s%s" % (title, "  •  ANSWER KEY" if key else ""))
     p = par(d, after=1)
     run(p, title + ("   (ANSWER KEY)" if key else ""), 17, bold=True)
@@ -185,7 +185,7 @@ def build(plan, title, prefix, key):
             p = par(d, left=0.3, after=2); shade(p, "EAF1FB")
             run(p, q["why"], 9, color="1F4E79")
         else:
-            blank(d, 175)
+            blank(d, mech_space)
 
     # ------------------------------------------------ Part V
     part_header(d, "Part V: Short Answer")
@@ -220,6 +220,6 @@ if __name__ == "__main__":
     for plan, title, pre in ((pp, "Substitution and Elimination Practice Test", "pt"), (tp, "Substitution and Elimination Test", "tt")):
         for key in (False, True):
             path = os.path.join(OUT, title + (" - ANSWER KEY" if key else " - STUDENT") + ".docx")
-            build(plan, title, pre, key).save(path)
+            build(plan, title, pre, key, 175 if pre == "pt" else 105).save(path)
             to_pdf(path)
             print(path)

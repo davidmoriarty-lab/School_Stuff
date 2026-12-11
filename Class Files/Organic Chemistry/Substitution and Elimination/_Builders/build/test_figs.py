@@ -257,9 +257,9 @@ def build_test():
              right=(pz(), "CC(C)=CCC"), wrong=[(ph(), "C=C(C)CCC"), (chain(5, subs={1: [("OEt", "plain"), M()]}), "CCOC(C)(C)CCC"),
                                                 (chain(5, subs={1: [("OH", "plain"), M()]}), "CCCC(C)(C)O")],
              why="A tertiary halide with a small strong base gives E2, and the more substituted (Zaitsev) alkene is major.", drawn=True),
-        dict(stem="What is the major product when bromoethane reacts with NaCN?",
-             right=(halide(2, "CN"), "CCC#N"), wrong=[(chain(2, double=[(0, 1)]), "C=C"), (halide(2, "OH"), "CCO"), (halide(2, "SH"), "CCS")],
-             why="Cyanide is a strong nucleophile and a weak base: SN2 gives propanenitrile.", drawn=True),
+        dict(stem="What is the major product when 1-bromopropane reacts with NaOCH₂CH₃?",
+             right=(halide(3, "OEt"), "CCCOCC"), wrong=[(chain(3, double=[(0, 1)]), "C=CC"), (halide(3, "OH"), "CCCO"), (chain(3, subs={1: [("OEt", "plain")]}), "CC(C)OCC")],
+             why="A primary halide with a small, strong nucleophile reacts by SN2, so ethoxide replaces Br and gives ethyl propyl ether.", drawn=True),
         dict(stem="Which reagent would convert tert-butyl bromide into 2-methylpropene with no substitution product?",
              right="NaOCH₂CH₃", wrong=["H₂O", "CH₃OH", "NaSH"], why="A strong base gives E2 only; the weak nucleophile/base solvents give SN1 as well."),
     ]

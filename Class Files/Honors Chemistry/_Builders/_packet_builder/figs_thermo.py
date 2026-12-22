@@ -12,56 +12,6 @@ DPI = 220
 INK = "#191919"
 
 
-def _mb(x, theta):
-    """Shape of a Maxwell-Boltzmann energy distribution (area 1): the fraction of particles at each energy."""
-    f = np.sqrt(x) * np.exp(-x / theta)
-    area = (np.trapezoid if hasattr(np, 'trapezoid') else np.trapz)(f, x)
-    return f / area
-
-
-def _beaker(ax, x, y, w, h, fill, label=None):
-    ax.add_patch(Rectangle((x, y), w, h, fc="white", ec=INK, lw=1.2))
-    ax.add_patch(Rectangle((x + 0.01, y + 0.01), w - 0.02, h * fill, fc="#CFCFCF", ec="none"))
-    if label:
-        ax.text(x + w / 2, y - 0.03, label, ha="center", va="top", fontsize=6.5, color=INK)
-
-
-def energy_curves():
-    """Two panels: (a) the same temperature, twice the amount: same shape, twice the height;
-    (b) the same amount, hotter: the whole curve shifts right and the average moves right."""
-    fig, axs = plt.subplots(1, 2, figsize=(6.9, 2.45), dpi=DPI)
-    x = np.linspace(0.001, 9, 400)
-    # panel a
-    ax = axs[0]
-    th = 1.0
-    ax.plot(x, 2 * _mb(x, th), color=INK, lw=1.8, label="100 mL at 70 °C")
-    ax.plot(x, 1 * _mb(x, th), color=INK, lw=1.8, ls="--", label="50 mL at 70 °C")
-    ax.axvline(1.5 * th, color="#777777", lw=1, ls=":")
-    ax.text(1.5 * th + 0.1, 1.05, "average\nenergy", fontsize=6.5, color="#444444", va="top")
-    ax.set_title("A.  Same temperature, different amount", fontsize=8, fontweight="bold")
-    # panel b
-    ax2 = axs[1]
-    cold, hot = 1.0, 1.37
-    ax2.plot(x, _mb(x, cold), color=INK, lw=1.8, label="0 °C")
-    ax2.plot(x, _mb(x, hot), color=INK, lw=1.8, ls="--", label="100 °C")
-    ax2.axvline(1.5 * cold, color="#777777", lw=1, ls=":")
-    ax2.axvline(1.5 * hot, color="#777777", lw=1, ls=":")
-    ax2.set_title("B.  Same amount, different temperature", fontsize=8, fontweight="bold")
-    for a in (ax, ax2):
-        a.set_xlim(0, 7.5)
-        a.set_ylim(0, 1.15 if a is ax else 0.62)
-        a.set_xticks([]); a.set_yticks([])
-        a.set_xlabel("energy of a single particle  →", fontsize=7.5)
-        a.set_ylabel("number of particles  →", fontsize=7.5)
-        for s in ("top", "right"):
-            a.spines[s].set_visible(False)
-        a.legend(loc="upper right", fontsize=7, frameon=False)
-    fig.tight_layout(pad=0.6)
-    p = os.path.join(OUT, "thermo_energy_curves.png")
-    fig.savefig(p, dpi=DPI); plt.close(fig)
-    return p
-
-
 def heating_curve(teacher):
     """Heating curve of water, not to scale. Segments are numbered 1 to 5 (the q's). Student copy: numbers only."""
     fig = plt.figure(figsize=(4.7, 2.7), dpi=DPI)
@@ -224,7 +174,7 @@ def calorimeter():
 
 
 if __name__ == "__main__":
-    for f in (energy_curves, bonds, calorimeter):
+    for f in (bonds, calorimeter):
         print(f())
     for t in (False, True):
         print(heating_curve(t), profiles(t))

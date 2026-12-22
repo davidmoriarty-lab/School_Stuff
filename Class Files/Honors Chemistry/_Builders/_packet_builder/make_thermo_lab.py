@@ -30,7 +30,7 @@ def build(T):
 
     if T:
         header_block(d, "TEACHER EDITION: Is Dissolving Hot or Cold?",
-                     "Prep, timing, computed sample data, error analysis and answer keys. Student pages follow (page break).")
+                     "Prep, timing, sample data and answer keys. The student pages follow.")
         h(d, "Before the lab (about 20 minutes of prep)", 11, before=2)
         for ln in [
             "**Salts:** calcium chloride, **anhydrous** granules (check the label: ice-melt pellets and the dihydrate warm the water much less, "
@@ -44,11 +44,10 @@ def build(T):
             "rest the cup for 2 minutes until the water is back to room temperature.",
             "**Safety:** goggles all period. Calcium chloride warms the water enough to be uncomfortable, not dangerous; both salts irritate "
             "eyes. Do not taste. Disposal: both solutions go down the drain with plenty of water.",
-            "**Expect less than the textbook numbers:** the cup is not perfect, the thermometer is slow and the salt dissolves over about 30 "
-            "seconds, so the measured |ΔH| is typically 70 to 90 percent of the accepted value. The “percent of accepted” and error "
-            "questions use that.",
-            "**Connection to the notes:** this is T.6 (calorimetry). q(dissolving) = −q(solution); ΔH per mole of salt. A ‘system’ question "
-            "is built in: the salt dissolving is the system; the water is the surroundings.",
+            "**Expect lower values than the accepted ones.** The cup loses some energy, the thermometer is slow, and the salt takes about 30 "
+            "seconds to dissolve, so the measured |ΔH| is usually 70 to 90 percent of the accepted value.",
+            "**Link to the notes:** this is T.6 (calorimetry). q(dissolving) = −q(solution), and ΔH is per mole of salt. The salt dissolving is the system "
+            "and the water is the surroundings.",
         ]:
             para(d, "•\t" + ln, 9.5, left=0.25, hang=0.25, after=2)
         h(d, "Sample data and key (computed, not predicted for your class)", 11)
@@ -67,8 +66,7 @@ def build(T):
             ["Measured as a percent of accepted", "%s%%" % sf(pe_ca, 2), "%s%%" % sf(pe_nh, 2)],
             ["Predicted ΔT with no heat loss (°C)", "%+.1f" % B.lab_pred_ca, "%+.1f" % B.lab_pred_nh],
         ], [3.4, 1.8, 1.8], size=9, fills={(i, j): "E6E6E6" for i in range(1, 11) for j in (1, 2)})
-        para(d, "Sign convention reminder: the solution warms for CaCl₂ (ΔT +), so q(solution) is + and the salt (the system) lost "
-                "that energy, q(dissolving) −, exothermic. NH₄NO₃ is the reverse.", 9.5)
+        para(d, "Signs: for CaCl₂ the solution warms (ΔT is +), so q(solution) is + and the salt, the system, lost that energy: q(dissolving) is −, exothermic. NH₄NO₃ is the reverse.", 9.5)
 
     # ---------------------------------------------------------------- student pages
     h(d, "Lab: Is Dissolving Hot or Cold? (calorimetry)", 15, before=0, brk=T)
@@ -78,8 +76,8 @@ def build(T):
     para(d, "**Purpose:** Measure the energy that moves when two salts dissolve, decide whether each process is endothermic or exothermic, "
             "and calculate ΔH in kJ per mole of salt.", 10, before=2)
     box(d, "PREDICT BEFORE YOU START", [
-        "Calcium chloride (road-salt and hand-warmer type of salt) and ammonium nitrate (instant cold pack type) will each dissolve in 50 mL of water. "
-        "Which will feel hot and which cold?  Is each process endothermic or exothermic?  How sure are you?  1   2   3"])
+        "Calcium chloride (used in ice melt) and ammonium nitrate (used in instant cold packs) will each be dissolved in 50 mL of water. "
+        "Which will make the water hot and which cold? Is each process endothermic or exothermic? How sure are you?  1   2   3"])
     ans_box_h = 0.55
     if T:
         ans(d, "CaCl₂: the water gets hot, so the dissolving releases energy (exothermic). NH₄NO₃: the water gets cold, so dissolving "
